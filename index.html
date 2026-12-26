@@ -140,5 +140,233 @@
           const alanlarHtml = s.bloklar.map((b, bIdx) =>
             b.alanlar.map((a, aIdx) => `
               <div class="yapi-satir yapi-alt">
-                <span>🔹 ${a.ad} <small style="color:#64748b;">(${a.tip} •${b.ad})</small></span>
-                <button class="btn-sm" onclick="alanSil('${s.id}', ${bIdx},${aIdx})
+                <span>🔹 ${a.ad} <small style="color:#64748b;">(${a.tip} • ${b.ad})</small></span>
+                <button class="btn-sm" onclick="alanSil('${s.id}', ${bIdx}, ${aIdx})">Sil</button>
+              </div>
+            `).join("")
+          ).join("");
+
+          return `
+            <div style="margin-top:10px;">
+              <div class="yapi-satir">
+                <span><b>📁 ${ustAd}${s.ad}</b> <small style="color:#64748b;">(${s.kayitlar.length} kayıt)</small></span>
+                <button class="btn-sm" onclick="sekmeSil('${s.id}')">Sekmeyi Sil</button>
+              </div>
+              ${alanlarHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      ekran.innerHTML = `
+        <div class="card">
+          <h1>⚙️ Bulut Yapılandırma & Bağlantı Ekranı</h1>
+          <p style="color:#94a3b8; font-size:14px;">Buradan yaptığın her değişiklik doğrudan <b>Supabase Bulut Veritabanına</b> kaydedilir ve her bilgisayarda görünür.</p>
+
+          <label>Ne oluşturmak istiyorsun?</label>
+          <select id="turSecimi" onchange="formuGuncelle()">
+            <option value="ana_sekme">1. Solda Yeni Ana Sekme</option>
+            <option value="alt_sekme">2. Bir Sekmenin Alt Sekmesi</option>
+            <option value="blok">3. Sayfa Düzeni / Yeni Bölüm (Blok)</option>
+            <option value="alan">4. Sayfaya Ek Bilgi / Kutu (veya Sekme Bağlantısı)</option>
+          </select>
+
+          <div id="dinamikForm"></div>
+          <button class="btn" onclick="elemanEkle()">Buluta Ekle</button>
+        </div>
+
+        <div class="card">
+          <h3>📋 Mevcut Yapı (Satır / Sekme Silme)</h3>
+          <p style="color:#94a3b8; font-size:13px;">Sadece kaldırmak istediğin sekmenin veya alanın yanındaki <b>Sil</b> butonuna bas.</p>
+          ${yapiListesiHtml}
+        </div>
+      `;
+      formuGuncelle();
+    }
+
+    function formuGuncelle() {
+      const tur = document.getElementById("turSecimi").value;
+      const alan = document.getElementById("dinamikForm");
+      const sekmeSecenekleri = sistem.sekmeler.map(s => `<option value="${s.id}">${s.ad}</option>`).join("");
+
+      if (tur === "ana_sekme") {
+        alan.innerHTML = `<label>Sekme Adı</label><input id="yeniAd" placeholder="Örn: Firma Bilgileri" />`;
+      } else if (tur === "alt_sekme") {
+        alan.innerHTML = `
+          <label>Hangi Ana Sekmenin Altına Eklensin?</label>
+          <select id="hedefSekme">${sekmeSecenekleri || '<option value="">Önce ana sekme ekle</option>'}</select>
+          <label>Alt Sekme Adı</label><input id="yeniAd" placeholder="Örn: Şubeler" />
+        `;
+      } else if (tur === "blok") {
+        alan.innerHTML = `
+          <label>Hangi Sekmenin Sayfa Düzenine Eklensin?</label>
+          <select id="hedefSekme">${sekmeSecenekleri || '<option value="">Önce sekme ekle</option>'}</select>
+          <label>Bölüm (Blok) Adı</label><input id="yeniAd" placeholder="Örn: İletişim Bilgileri" />
+        `;
+      } else if (tur === "alan") {
+        alan.innerHTML = `
+          <label>Hangi Sekmeye Eklensin?</label>
+          <select id="hedefSekme">${sekmeSecenekleri || '<option value="">Önce sekme ekle</option>'}</select>
+          <label>Bilgi / Kutu Adı</label><input id="yeniAd" placeholder="Örn: Bağlı Firma" />
+          <label>Veri Tipi</label>
+          <select id="veriTipi" onchange="baglantiSecimiGuncelle()">
+            <option value="text">Yazı</option>
+            <option value="number">Sayı</option>
+            <option value="date">Tarih</option>
+            <option value="baglanti">🔗 Başka Sekmeden Bağlantı (Açılır Liste)</option>
+          </select>
+          <div id="baglantiKutusu"></div>
+        `;
+      }
+    }
+
+    function baglantiSecimiGuncelle() {
+      const tip = document.getElementById("veriTipi").value;
+      const kutu = document.getElementById("baglantiKutusu");
+      if (tip !== "baglanti") { kutu.innerHTML = ""; return; }
+
+      const sekmeSecenekleri = sistem.sekmeler.map(s => `<option value="${s.id}">${s.ad}</option>`).join("");
+      kutu.innerHTML = `
+        <div class="blok">
+          <label>Hangi Sekmeden Veri Çekilsin?</label>
+          <select id="kaynakSekme" onchange="kaynakAlanGuncelle()">${sekmeSecenekleri}</select>
+          <label>O Sekmenin Hangi Alanı Listede Görünsün?</label>
+          <select id="kaynakAlan"></select>
+        </div>
+      `;
+      kaynakAlanGuncelle();
+    }
+
+    function kaynakAlanGuncelle() {
+      const kaynakId = document.getElementById("kaynakSekme").value;
+      const kaynakSekme = sistem.sekmeler.find(s => s.id === kaynakId);
+      const alanSelect = document.getElementById("kaynakAlan");
+      if (!kaynakSekme) return;
+      const alanlar = kaynakSekme.bloklar.flatMap(b => b.alanlar.map(a => a.ad));
+      alanSelect.innerHTML = alanlar.length
+        ? alanlar.map(a => `<option value="${a}">${a}</option>`).join("")
+        : `<option value="">Önce o sekmeye alan ekle</option>`;
+    }
+
+    async function elemanEkle() {
+      const tur = document.getElementById("turSecimi").value;
+      const ad = document.getElementById("yeniAd").value.trim();
+      if (!ad) return alert("Lütfen bir isim yaz!");
+
+      if (tur === "ana_sekme") {
+        sistem.sekmeler.push({ id: "s_" + Date.now(), ad, ustSekmeId: null, bloklar: [{ ad: "Genel Bilgiler", alanlar: [] }], kayitlar: [] });
+      } else if (tur === "alt_sekme") {
+        const ustId = document.getElementById("hedefSekme").value;
+        if (!ustId) return alert("Önce bir ana sekme oluşturmalısın!");
+        sistem.sekmeler.push({ id: "s_" + Date.now(), ad, ustSekmeId: ustId, bloklar: [{ ad: "Genel Bilgiler", alanlar: [] }], kayitlar: [] });
+      } else if (tur === "blok") {
+        const sekme = sistem.sekmeler.find(s => s.id === document.getElementById("hedefSekme").value);
+        if (!sekme) return alert("Önce bir sekme oluşturmalısın!");
+        sekme.bloklar.push({ ad, alanlar: [] });
+      } else if (tur === "alan") {
+        const sekme = sistem.sekmeler.find(s => s.id === document.getElementById("hedefSekme").value);
+        if (!sekme) return alert("Önce bir sekme oluşturmalısın!");
+        const tip = document.getElementById("veriTipi").value;
+        const yeniAlan = { ad, tip };
+        if (tip === "baglanti") {
+          yeniAlan.kaynakSekmeId = document.getElementById("kaynakSekme").value;
+          yeniAlan.kaynakAlan = document.getElementById("kaynakAlan").value;
+          if (!yeniAlan.kaynakAlan) return alert("Bağlanacak alanda veri yok!");
+        }
+        sekme.bloklar[sekme.bloklar.length - 1].alanlar.push(yeniAlan);
+      }
+
+      await kaydetVeCiz();
+    }
+
+    // --- TEKİL SİLME FONKSİYONLARI ---
+    async function sekmeSil(sekmeId) {
+      const sekme = sistem.sekmeler.find(s => s.id === sekmeId);
+      if (!sekme) return;
+      if (confirm(`"${sekme.ad}" sekmesini ve içindeki kayıtları silmek istediğine emin misin?`)) {
+        sistem.sekmeler = sistem.sekmeler.filter(s => s.id !== sekmeId && s.ustSekmeId !== sekmeId);
+        if (aktifSayfa === sekmeId) aktifSayfa = "yapilandirma";
+        await kaydetVeCiz();
+      }
+    }
+
+    async function alanSil(sekmeId, blokIndex, alanIndex) {
+      const sekme = sistem.sekmeler.find(s => s.id === sekmeId);
+      if (!sekme) return;
+      const alanAd = sekme.bloklar[blokIndex].alanlar[alanIndex].ad;
+      if (confirm(`"${alanAd}" alanını silmek istediğine emin misin?`)) {
+        sekme.bloklar[blokIndex].alanlar.splice(alanIndex, 1);
+        await kaydetVeCiz();
+      }
+    }
+
+    async function kayitSil(sekmeId, kayitIndex) {
+      const sekme = sistem.sekmeler.find(s => s.id === sekmeId);
+      if (!sekme) return;
+      if (confirm("Bu satırı silmek istediğine emin misin?")) {
+        sekme.kayitlar.splice(kayitIndex, 1);
+        await kaydetVeCiz();
+      }
+    }
+
+    function sekmeSayfasiCiz(id) {
+      const sekme = sistem.sekmeler.find(s => s.id === id);
+      if (!sekme) return sayfaAc("yapilandirma");
+      const ekran = document.getElementById("anaEkran");
+
+      let blokHtml = sekme.bloklar.map(blok => {
+        const alanlarHtml = blok.alanlar.map(a => {
+          if (a.tip === "baglanti") {
+            const kaynak = sistem.sekmeler.find(s => s.id === a.kaynakSekmeId);
+            const secenekler = kaynak
+              ? kaynak.kayitlar.map(k => `<option value="${k[a.kaynakAlan] || ''}">${k[a.kaynakAlan] || '-'}</option>`).join("")
+              : "";
+            return `
+              <label>${a.ad} <span class="badge">🔗 ${kaynak ? kaynak.ad : 'Silinmiş'}</span></label>
+              <select class="veri-girisi" data-alan="${a.ad}">
+                <option value="">Seçiniz...</option>
+                ${secenekler}
+              </select>
+            `;
+          }
+          return `
+            <label>${a.ad}</label>
+            <input class="veri-girisi" data-alan="${a.ad}" type="${a.tip}" placeholder="${a.ad} gir..." />
+          `;
+        }).join("");
+        return `<div class="blok"><h3>${blok.ad}</h3>${alanlarHtml || '<p style="color:#64748b;font-size:13px;">Henüz alan eklenmedi.</p>'}</div>`;
+      }).join("");
+
+      const tumAlanlar = sekme.bloklar.flatMap(b => b.alanlar.map(a => a.ad));
+      let tabloHtml = "";
+      if (sekme.kayitlar.length > 0 && tumAlanlar.length > 0) {
+        const basliklar = tumAlanlar.map(a => `<th>${a}</th>`).join("") + `<th style="width:70px;">İşlem</th>`;
+        const satirlar = sekme.kayitlar.map((k, idx) =>
+          `<tr>${tumAlanlar.map(a => `<td>${k[a] || "-"}</td>`).join("")}<td><button class="btn-sm" onclick="kayitSil('${sekme.id}', ${idx})">Sil</button></td></tr>`
+        ).join("");
+        tabloHtml = `<div class="card"><h3>Kayıtlı Veriler (Bulutta)</h3><table><tr>${basliklar}</tr>${satirlar}</table></div>`;
+      }
+
+      ekran.innerHTML = `
+        <div class="card">
+          <h1>📁 ${sekme.ad}</h1>
+          ${blokHtml}
+          ${tumAlanlar.length > 0 ? `<button class="btn" onclick="veriKaydet('${sekme.id}')">Buluta Kaydet</button>` : ""}
+        </div>
+        ${tabloHtml}
+      `;
+    }
+
+    async function veriKaydet(sekmeId) {
+      const sekme = sistem.sekmeler.find(s => s.id === sekmeId);
+      const girisler = document.querySelectorAll(".veri-girisi");
+      const yeniKayit = {};
+      girisler.forEach(el => { yeniKayit[el.dataset.alan] = el.value; });
+      sekme.kayitlar.push(yeniKayit);
+      await kaydetVeCiz();
+    }
+
+    buluttanYukle();
+  </script>
+</body>
+</html>

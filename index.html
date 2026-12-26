@@ -9,13 +9,27 @@
     html { scroll-behavior: smooth; }
     body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; }
 
+    /* ALTIN KURAL: TÜM VERİ KUTUCUKLARINDA ORTAK YAZIM BÜYÜKLÜĞÜ */
+    .erp-field-input {
+      width: 100%; height: 100%; font-size: 13px !important; line-height: 1.4 !important;
+      font-family: Arial, sans-serif !important; padding: 8px 10px; border-radius: 6px;
+      border: 1px solid #475569; background: #0f172a; color: #f8fafc; resize: none;
+    }
+    .erp-field-input:focus { outline: none; border-color: #38bdf8; }
+    .erp-field-label { display: block; font-size: 12px !important; color: #94a3b8; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .erp-field-box { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+    /* DİNAMİK IZGARA (GRID) HARİTASI */
+    .erp-grid { display: grid; gap: 10px; width: 100%; }
+    .grid-preview { margin-top: 14px; padding: 12px; background: #0f172a; border: 1px dashed #38bdf8; border-radius: 8px; overflow-x: auto; }
+    .grid-preview-cell { background: rgba(56, 189, 248, 0.14); border: 1px solid #38bdf8; border-radius: 4px; padding: 4px 6px; font-size: 11px; color: #e0f2fe; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
     /* --- 1. LANDING / TANITIM SAYFASI --- */
     #girisSayfasi { display: block; width: 100%; background: radial-gradient(circle at top right, #1e3a5f 0%, #0f172a 45%); }
     .navbar { display: flex; justify-content: space-between; align-items: center; padding: 18px 8%; border-bottom: 1px solid #1e293b; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10; }
     .nav-logo { font-size: 20px; font-weight: bold; color: #38bdf8; }
     .nav-links { display: flex; gap: 24px; align-items: center; }
     .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; }
-    .nav-links a:hover { color: #38bdf8; }
     .nav-btn { background: #0284c7; color: white; border: none; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
     .hero { text-align: center; padding: 80px 8% 60px; max-width: 960px; margin: 0 auto; }
     .hero-badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 6px 14px; border-radius: 99px; font-size: 12px; margin-bottom: 18px; }
@@ -29,7 +43,6 @@
     .section { padding: 60px 8%; max-width: 1180px; margin: 0 auto; }
     .section-title { text-align: center; margin-bottom: 40px; }
     .section-title h2 { font-size: 30px; margin: 0 0 10px; }
-    .section-title p { color: #94a3b8; font-size: 15px; margin: 0; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
     .feat-card, .price-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 26px; }
     .price-card { display: flex; flex-direction: column; }
@@ -65,20 +78,24 @@
     .logout-btn:hover { background: #ef4444; }
 
     .main { flex: 1; padding: 24px; overflow-y: auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; max-width: 960px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    label { display: block; margin-top: 12px; font-size: 13px; color: #94a3b8; }
-    input, select { width: 100%; padding: 10px; margin-top: 4px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; max-width: 1120px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label { display: block; margin-top: 8px; font-size: 12px; color: #94a3b8; }
+    input, select { width: 100%; padding: 9px 10px; margin-top: 4px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 13px; }
     .checkbox-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid #334155; }
     .checkbox-row input { width: auto; margin: 0; }
     .checkbox-row label { margin: 0; color: #f8fafc; cursor: pointer; }
     .btn { margin-top: 16px; padding: 10px 18px; background: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
     .btn-primary { background: #0284c7; width: 100%; padding: 12px; font-size: 15px; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; margin-top: 0; border-radius: 4px; cursor: pointer; border: none; background: #ef4444; color: white; }
+    .btn-sm { padding: 4px 9px; font-size: 11px; margin-top: 0; border-radius: 4px; cursor: pointer; border: none; background: #ef4444; color: white; margin-left: 4px; }
     .btn-sm:hover { background: #dc2626; }
-    .btn-toggle { background: #334155; margin-right: 6px; }
+    .btn-edit { background: #0284c7; }
+    .btn-edit:hover { background: #0369a1; }
+    .btn-toggle { background: #334155; }
     .btn-toggle.on { background: #0284c7; }
-    .blok { border: 1px dashed #475569; padding: 14px; border-radius: 8px; margin-top: 12px; background: #0f172a; }
+    .blok { border: 1px solid #334155; padding: 16px; border-radius: 8px; margin-top: 12px; background: #0f172a; overflow-x: auto; }
+    .blok-baslik { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .blok-baslik h3 { margin: 0; font-size: 15px; color: #38bdf8; }
     .badge { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #0284c7; color: white; margin-left: 4px; }
     .badge-ok { background: #10b981; }
     .badge-no { background: #64748b; }
@@ -86,8 +103,10 @@
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     th, td { border: 1px solid #334155; padding: 8px; text-align: left; font-size: 13px; }
     th { background: #0f172a; color: #38bdf8; }
-    .yapi-satir { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; margin-top: 6px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; font-size: 13px; }
-    .yapi-alt { margin-left: 20px; }
+    .yapi-satir { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; margin-top: 6px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; font-size: 13px; gap: 8px; }
+    .yapi-blok { margin-left: 18px; border-left: 2px solid #38bdf8; }
+    .yapi-alan { margin-left: 38px; }
+    .revize-kutu { background: #0f172a; border: 1px solid #0284c7; border-radius: 8px; padding: 14px; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -105,7 +124,7 @@
     <section class="hero">
       <span class="hero-badge">☁️ Çoklu Firma Destekli No-Code ERP Motoru</span>
       <h1>İşletmenizi <span>Kod Yazmadan</span> Dijitale Taşıyın</h1>
-      <p>Her firma kendi benzersiz ID'siyle giriş yapar, kendi ekibini ve ekranlarını izole olarak yönetir. Tüm yapılandırma Supabase bulutunda anında canlı çalışır.</p>
+      <p>Her firma kendi benzersiz ID'siyle giriş yapar, kendi ekibini ve ekranlarını ızgara (grid) haritasıyla izole olarak yönetir.</p>
       <div class="hero-actions">
         <button class="btn-hero btn-hero-primary" onclick="ekranGoster('sifre')">Sisteme Giriş Yap →</button>
         <a class="btn-hero btn-hero-sec" href="#avantajlar">Özellikleri İncele</a>
@@ -116,7 +135,7 @@
       <div class="section-title"><h2>Uygulama Avantajları</h2></div>
       <div class="grid-3">
         <div class="feat-card"><div class="feat-icon">🏢</div><h3>Çoklu Firma (ID Bazlı)</h3><p>Her firmaya benzersiz ID (0000001...) atanır; veriler ve kullanıcılar tamamen izoledir.</p></div>
-        <div class="feat-card"><div class="feat-icon">🧩</div><h3>No-Code Yapılandırma</h3><p>Sekmeler, alt sekmeler, bölümler ve sekme bağlantıları kodsuz oluşturulur.</p></div>
+        <div class="feat-card"><div class="feat-icon">📐</div><h3>Izgara (Grid) Tasarımcı</h3><p>Her kutucuğun sağa genişliği, aşağı yüksekliği ve konumu ortak yazı boyutuyla haritalanır.</p></div>
         <div class="feat-card"><div class="feat-icon">🔐</div><h3>Rol Bazlı Yetkilendirme</h3><p>Süper Admin firmaları ve sınırlarını; Firma Admini ise kendi ekibini yönetir.</p></div>
       </div>
     </section>
@@ -167,11 +186,10 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const MASTER_ID = "0000000";
-
-    // veri yapısı: { firmalar: [], sekmeler: [], kullanicilar: [] }
     let sistem = { firmalar: [], sekmeler: [], kullanicilar: [] };
     let aktifKullanici = null;
     let aktifSayfa = "firma_yonetimi";
+    let duzenlemeModu = null; // { tur: 'sekme'|'blok'|'alan', sekmeId, blokIndex, alanIndex }
 
     function ekranGoster(ad) {
       document.getElementById("girisSayfasi").style.display = ad === "giris" ? "block" : "none";
@@ -197,43 +215,25 @@
 
     async function buluttanYukle() {
       const girisDurum = document.getElementById("girisBulutDurum");
-      const { data, error } = await db
-        .from("sistem_ayarlari")
-        .select("veri")
-        .eq("id", "ana_sistem")
-        .single();
-
+      const { data, error } = await db.from("sistem_ayarlari").select("veri").eq("id", "ana_sistem").single();
       if (error) {
         girisDurum.style.color = "#ef4444";
         girisDurum.innerText = "⚠️ Bulut bağlantı hatası: " + error.message;
         return;
       }
-
       sistem = data.veri || { firmalar: [], sekmeler: [], kullanicilar: [] };
       if (!sistem.firmalar) sistem.firmalar = [];
       if (!sistem.sekmeler) sistem.sekmeler = [];
       if (!sistem.kullanicilar) sistem.kullanicilar = [];
 
-      // Süper Admin yoksa otomatik oluştur (ID: 0000000)
       let masterUser = sistem.kullanicilar.find(u => u.rol === "super_admin");
       if (!masterUser) {
-        sistem.kullanicilar.push({
-          id: "u_master",
-          firma: MASTER_ID,
-          kullaniciAdi: "admin",
-          sicilNo: "0001",
-          tcNo: "",
-          sifre: "1234",
-          rol: "super_admin",
-          yapiYetkisi: true
-        });
+        sistem.kullanicilar.push({ id: "u_master", firma: MASTER_ID, kullaniciAdi: "admin", sicilNo: "0001", tcNo: "", sifre: "1234", rol: "super_admin", yapiYetkisi: true });
         await bulutaYaz();
       } else if (masterUser.firma !== MASTER_ID) {
-        // Eski "MASTER" kaydını otomatik "0000000" ID'ye taşı
         masterUser.firma = MASTER_ID;
         await bulutaYaz();
       }
-
       girisDurum.style.color = "#10b981";
       girisDurum.innerText = "☁️ Bulut Bağlı — Sistem Hazır";
     }
@@ -241,10 +241,7 @@
     async function bulutaYaz() {
       const durum = document.getElementById("bulutDurum");
       if (durum) { durum.style.color = "#eab308"; durum.innerText = "💾 Kaydediliyor..."; }
-      const { error } = await db
-        .from("sistem_ayarlari")
-        .update({ veri: sistem, guncellenme: new Date().toISOString() })
-        .eq("id", "ana_sistem");
+      const { error } = await db.from("sistem_ayarlari").update({ veri: sistem, guncellenme: new Date().toISOString() }).eq("id", "ana_sistem");
       if (error) {
         if (durum) { durum.style.color = "#ef4444"; durum.innerText = "❌ Kayıt başarısız!"; }
         alert("Buluta kaydedilemedi: " + error.message);
@@ -264,52 +261,36 @@
       const kimlik = document.getElementById("loginUser").value.trim().toLowerCase();
       const pass = document.getElementById("loginPass").value;
       const hata = document.getElementById("loginHata");
-
-      if (!firmaId || !kimlik || !pass) {
-        hata.innerText = "Lütfen Firma ID, kullanıcı bilgisi ve şifreyi girin!";
-        return;
-      }
+      if (!firmaId || !kimlik || !pass) { hata.innerText = "Lütfen Firma ID, kullanıcı bilgisi ve şifreyi girin!"; return; }
 
       const bulunan = sistem.kullanicilar.find(u => {
         const firmaOk = (u.firma || "") === firmaId;
-        const kimlikOk =
-          (u.kullaniciAdi || "").toLowerCase() === kimlik ||
-          (u.sicilNo || "").toLowerCase() === kimlik ||
-          (u.tcNo || "").toLowerCase() === kimlik;
+        const kimlikOk = (u.kullaniciAdi || "").toLowerCase() === kimlik || (u.sicilNo || "").toLowerCase() === kimlik || (u.tcNo || "").toLowerCase() === kimlik;
         return firmaOk && kimlikOk && u.sifre === pass;
       });
-
-      if (!bulunan) {
-        hata.innerText = "Firma ID, kullanıcı bilgisi veya şifre hatalı!";
-        return;
-      }
+      if (!bulunan) { hata.innerText = "Firma ID, kullanıcı bilgisi veya şifre hatalı!"; return; }
 
       hata.innerText = "";
       aktifKullanici = bulunan;
-
-      if (aktifKullanici.rol === "super_admin") {
-        aktifSayfa = "firma_yonetimi";
-      } else if (aktifKullanici.yapiYetkisi) {
-        aktifSayfa = "yapilandirma";
-      } else {
+      duzenlemeModu = null;
+      if (aktifKullanici.rol === "super_admin") aktifSayfa = "firma_yonetimi";
+      else if (aktifKullanici.yapiYetkisi) aktifSayfa = "yapilandirma";
+      else {
         const kendiSekmeleri = getAktifFirmaSekmeleri();
         aktifSayfa = kendiSekmeleri.length > 0 ? kendiSekmeleri[0].id : "yetki_yok";
       }
-
       ekranGoster("app");
       ekraniCiz();
     }
 
     function cikisYap() {
       aktifKullanici = null;
+      duzenlemeModu = null;
       document.getElementById("loginPass").value = "";
       ekranGoster("giris");
     }
 
-    function getAktifFirmaBilgisi() {
-      return sistem.firmalar.find(f => f.kod === aktifKullanici.firma);
-    }
-
+    function getAktifFirmaBilgisi() { return sistem.firmalar.find(f => f.kod === aktifKullanici.firma); }
     function getAktifFirmaSekmeleri() {
       if (aktifKullanici.rol === "super_admin") return sistem.sekmeler;
       return sistem.sekmeler.filter(s => s.firma === aktifKullanici.firma);
@@ -318,16 +299,13 @@
     function ekraniCiz() {
       const rolEtiket = aktifKullanici.rol === "super_admin"
         ? '<span style="color:#a78bfa;">Süper Admin</span>'
-        : aktifKullanici.yapiYetkisi
-          ? '<span style="color:#10b981;">Firma Admini</span>'
-          : '<span style="color:#94a3b8;">Standart Kullanıcı</span>';
+        : aktifKullanici.yapiYetkisi ? '<span style="color:#10b981;">Firma Admini</span>' : '<span style="color:#94a3b8;">Standart Kullanıcı</span>';
 
       document.getElementById("aktifKullaniciBilgi").innerHTML =
         `🏢 <b>${firmaAdiBul(aktifKullanici.firma)}</b><br><span style="color:#64748b;">ID: ${aktifKullanici.firma}</span><br>👤 <b>${aktifKullanici.kullaniciAdi}</b> • ${rolEtiket}`;
 
       const yoneticiMenu = document.getElementById("yoneticiMenu");
       let menuHtml = "";
-
       if (aktifKullanici.rol === "super_admin") {
         menuHtml += `<button class="menu-btn master-btn ${aktifSayfa === 'firma_yonetimi' ? 'active' : ''}" onclick="sayfaAc('firma_yonetimi')">🏢 Firma Yönetimi</button>`;
         menuHtml += `<button class="menu-btn ${aktifSayfa === 'yapilandirma' ? 'active' : ''}" onclick="sayfaAc('yapilandirma')">⚙️ Yapılandırma Ekranı</button>`;
@@ -341,7 +319,6 @@
         menuHtml += `<button class="menu-btn ${aktifSayfa === 'yetkilendirme' ? 'active' : ''}" onclick="sayfaAc('yetkilendirme')">🔐 Ekip & Yetkilendirme</button>`;
         menuHtml += `<hr style="border-color:#334155; margin: 10px 0;">`;
       }
-
       yoneticiMenu.innerHTML = menuHtml;
       menuCiz();
 
@@ -350,16 +327,13 @@
       else if (aktifSayfa === "yetkilendirme" && aktifKullanici.yapiYetkisi) yetkilendirmeCiz();
       else if (aktifSayfa === "yetki_yok") {
         document.getElementById("anaEkran").innerHTML = `<div class="card"><h3>Hoş geldiniz</h3><p style="color:#94a3b8;">Firmanız için henüz bir modül tanımlanmamış.</p></div>`;
-      } else {
-        sekmeSayfasiCiz(aktifSayfa);
-      }
+      } else sekmeSayfasiCiz(aktifSayfa);
     }
 
     function menuCiz() {
       const menu = document.getElementById("dinamikMenu");
       menu.innerHTML = "";
       const sekmeler = getAktifFirmaSekmeleri();
-
       sekmeler.filter(s => !s.ustSekmeId).forEach(sekme => {
         const btn = document.createElement("button");
         btn.className = "menu-btn" + (aktifSayfa === sekme.id ? " active" : "");
@@ -378,16 +352,12 @@
       });
     }
 
-    function sayfaAc(id) {
-      aktifSayfa = id;
-      ekraniCiz();
-    }
+    function sayfaAc(id) { aktifSayfa = id; duzenlemeModu = null; ekraniCiz(); }
 
-    // --- 1. SADECE SÜPER ADMİN: FİRMA YÖNETİMİ ---
+    // --- 1. FİRMA YÖNETİMİ ---
     function firmaYonetimiCiz() {
       const ekran = document.getElementById("anaEkran");
       const sonrakiId = yeniFirmaIdUret();
-
       const satirlar = sistem.firmalar.map(f => {
         const userSayisi = sistem.kullanicilar.filter(u => u.firma === f.kod).length;
         const sekmeSayisi = sistem.sekmeler.filter(s => s.firma === f.kod).length;
@@ -401,37 +371,24 @@
               <button class="btn-sm btn-toggle ${f.yapiIzinli !== false ? 'on' : ''}" onclick="firmaIzinToggle('${f.id}')">${f.yapiIzinli !== false ? 'İzni Kapat' : 'İzni Aç'}</button>
               <button class="btn-sm" onclick="firmaSil('${f.id}')">Sil</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join("");
-
       ekran.innerHTML = `
         <div class="card">
           <h1>🏢 Firma Yönetimi (Süper Admin)</h1>
-          <p style="color:#94a3b8; font-size:14px;">Yeni eklenen her firmaya sistem otomatik olarak 7 haneli benzersiz bir <b>Firma ID</b> atar. Giriş ekranında isim yerine bu ID kullanılır.</p>
           <div class="form-grid">
             <div><label>Otomatik Firma ID</label><input id="fKod" value="${sonrakiId}" disabled /></div>
             <div><label>Firma Adı *</label><input id="fAd" placeholder="Örn: BBK" /></div>
             <div><label>İlk Admin Kullanıcı Adı *</label><input id="fAdminUser" placeholder="Örn: ahmet" /></div>
             <div><label>İlk Admin Şifre *</label><input id="fAdminPass" type="password" placeholder="En az 4 karakter" /></div>
           </div>
-          <div class="checkbox-row">
-            <input type="checkbox" id="fYapiIzin" checked />
-            <label for="fYapiIzin">Bu firma admini kendi sekmelerini/alanlarını yapılandırabilsin</label>
-          </div>
+          <div class="checkbox-row"><input type="checkbox" id="fYapiIzin" checked /><label for="fYapiIzin">Bu firma admini kendi sekmelerini/alanlarını yapılandırabilsin</label></div>
           <button class="btn" onclick="firmaOlustur()">Firmayı ve Admini Oluştur</button>
         </div>
-
         <div class="card">
           <h3>📋 Kayıtlı Firmalar</h3>
-          ${sistem.firmalar.length === 0 ? '<p style="color:#64748b; font-size:13px;">Henüz müşteri firma eklenmedi.</p>' : `
-            <table>
-              <tr><th>Firma ID</th><th>Firma Adı</th><th>Durum</th><th>Yapılandırma İzni</th><th style="width:160px;">İşlem</th></tr>
-              ${satirlar}
-            </table>
-          `}
-        </div>
-      `;
+          ${sistem.firmalar.length === 0 ? '<p style="color:#64748b; font-size:13px;">Henüz müşteri firma eklenmedi.</p>' : `<table><tr><th>Firma ID</th><th>Firma Adı</th><th>Durum</th><th>Yapılandırma İzni</th><th style="width:160px;">İşlem</th></tr>${satirlar}</table>`}
+        </div>`;
     }
 
     async function firmaOlustur() {
@@ -440,35 +397,21 @@
       const adminUser = document.getElementById("fAdminUser").value.trim();
       const adminPass = document.getElementById("fAdminPass").value;
       const yapiIzinli = document.getElementById("fYapiIzin").checked;
-
       if (!ad || !adminUser || !adminPass) return alert("Tüm alanları doldurmalısın!");
-
       sistem.firmalar.push({ id: "f_" + Date.now(), kod, ad, yapiIzinli });
-      sistem.kullanicilar.push({
-        id: "u_" + Date.now(),
-        firma: kod,
-        kullaniciAdi: adminUser,
-        sicilNo: "0001",
-        tcNo: "",
-        sifre: adminPass,
-        rol: "firma_admin",
-        yapiYetkisi: true
-      });
+      sistem.kullanicilar.push({ id: "u_" + Date.now(), firma: kod, kullaniciAdi: adminUser, sicilNo: "0001", tcNo: "", sifre: adminPass, rol: "firma_admin", yapiYetkisi: true });
       await kaydetVeCiz();
       alert(`Firma oluşturuldu!\n\nFirma Adı: ${ad}\nGiriş Firma ID: ${kod}\nAdmin Kullanıcı: ${adminUser}`);
     }
 
     async function firmaIzinToggle(id) {
       const f = sistem.firmalar.find(x => x.id === id);
-      if (!f) return;
-      f.yapiIzinli = f.yapiIzinli === false ? true : false;
-      await kaydetVeCiz();
+      if (f) { f.yapiIzinli = f.yapiIzinli === false ? true : false; await kaydetVeCiz(); }
     }
 
     async function firmaSil(id) {
       const f = sistem.firmalar.find(x => x.id === id);
-      if (!f) return;
-      if (confirm(`"${f.ad}" (ID: ${f.kod}) firmasını, tüm kullanıcılarını ve sekmelerini silmek istediğine emin misin?`)) {
+      if (f && confirm(`"${f.ad}" (${f.kod}) firmasını silmek istediğine emin misin?`)) {
         sistem.firmalar = sistem.firmalar.filter(x => x.id !== id);
         sistem.kullanicilar = sistem.kullanicilar.filter(u => u.firma !== f.kod);
         sistem.sekmeler = sistem.sekmeler.filter(s => s.firma !== f.kod);
@@ -476,13 +419,10 @@
       }
     }
 
-    // --- 2. KULLANICI / EKİP YETKİLENDİRME ---
+    // --- 2. YETKİLENDİRME ---
     function yetkilendirmeCiz() {
       const ekran = document.getElementById("anaEkran");
-      const listelenecekler = aktifKullanici.rol === "super_admin"
-        ? sistem.kullanicilar
-        : sistem.kullanicilar.filter(u => u.firma === aktifKullanici.firma);
-
+      const listelenecekler = aktifKullanici.rol === "super_admin" ? sistem.kullanicilar : sistem.kullanicilar.filter(u => u.firma === aktifKullanici.firma);
       const satirlar = listelenecekler.map(u => `
         <tr>
           <td><b>${firmaAdiBul(u.firma)}</b><br><small style="color:#64748b;">ID: ${u.firma}</small></td>
@@ -490,14 +430,8 @@
           <td>${u.sicilNo || '-'}</td>
           <td>${u.tcNo || '-'}</td>
           <td>${u.rol === 'super_admin' ? '<span class="badge badge-master">Süper Admin</span>' : u.yapiYetkisi ? '<span class="badge badge-ok">Yönetici</span>' : '<span class="badge badge-no">Kullanıcı</span>'}</td>
-          <td>
-            ${u.id !== aktifKullanici.id && u.rol !== 'super_admin' ? `
-              <button class="btn-sm btn-toggle ${u.yapiYetkisi ? 'on' : ''}" onclick="yetkiDegistir('${u.id}')">${u.yapiYetkisi ? 'Yetki Al' : 'Yetki Ver'}</button>
-              <button class="btn-sm" onclick="kullaniciSil('${u.id}')">Sil</button>
-            ` : '<small style="color:#64748b;">(Korumalı)</small>'}
-          </td>
-        </tr>
-      `).join("");
+          <td>${u.id !== aktifKullanici.id && u.rol !== 'super_admin' ? `<button class="btn-sm btn-toggle ${u.yapiYetkisi ? 'on' : ''}" onclick="yetkiDegistir('${u.id}')">${u.yapiYetkisi ? 'Yetki Al' : 'Yetki Ver'}</button><button class="btn-sm" onclick="kullaniciSil('${u.id}')">Sil</button>` : '<small style="color:#64748b;">(Korumalı)</small>'}</td>
+        </tr>`).join("");
 
       const firmaSecimHtml = aktifKullanici.rol === "super_admin"
         ? `<label>Firma *</label><select id="yeniFirma"><option value="${MASTER_ID}">${MASTER_ID} - MASTER (Platform)</option>${sistem.firmalar.map(f => `<option value="${f.kod}">${f.kod} - ${f.ad}</option>`).join("")}</select>`
@@ -506,7 +440,6 @@
       ekran.innerHTML = `
         <div class="card">
           <h1>🔐 ${aktifKullanici.rol === 'super_admin' ? 'Tüm Kullanıcılar' : 'Ekip & Yetkilendirme'}</h1>
-          <p style="color:#94a3b8; font-size:14px;">Ekip üyeleri kendi Firma ID (${aktifKullanici.firma}) ile birlikte Kullanıcı Adı, Sicil No veya TC Kimlik No kullanarak giriş yapabilir.</p>
           <div class="form-grid">
             <div>${firmaSecimHtml}</div>
             <div><label>Kullanıcı Adı *</label><input id="yeniKullaniciAdi" placeholder="Örn: mehmet" /></div>
@@ -514,47 +447,31 @@
             <div><label>TC Kimlik No</label><input id="yeniTcNo" maxlength="11" placeholder="11 haneli TC" /></div>
             <div><label>Şifre *</label><input id="yeniKullaniciSifre" type="password" placeholder="En az 4 karakter" /></div>
           </div>
-          <div class="checkbox-row">
-            <input type="checkbox" id="yeniYapiYetkisi" />
-            <label for="yeniYapiYetkisi">Yapılandırma ve ekip yönetimi yetkisi ver</label>
-          </div>
+          <div class="checkbox-row"><input type="checkbox" id="yeniYapiYetkisi" /><label for="yeniYapiYetkisi">Yapılandırma ve ekip yönetimi yetkisi ver</label></div>
           <button class="btn" onclick="kullaniciEkle()">Kullanıcıyı Ekle</button>
         </div>
         <div class="card">
           <h3>👥 Kullanıcı Listesi</h3>
-          <table>
-            <tr><th>Firma</th><th>Kullanıcı Adı</th><th>Sicil No</th><th>TC</th><th>Rol</th><th style="width:160px;">İşlem</th></tr>
-            ${satirlar}
-          </table>
-        </div>
-      `;
+          <table><tr><th>Firma</th><th>Kullanıcı Adı</th><th>Sicil No</th><th>TC</th><th>Rol</th><th style="width:160px;">İşlem</th></tr>${satirlar}</table>
+        </div>`;
     }
 
     async function kullaniciEkle() {
-      const firma = aktifKullanici.rol === "super_admin"
-        ? document.getElementById("yeniFirma").value
-        : aktifKullanici.firma;
+      const firma = aktifKullanici.rol === "super_admin" ? document.getElementById("yeniFirma").value : aktifKullanici.firma;
       const ad = document.getElementById("yeniKullaniciAdi").value.trim();
       const sicilNo = document.getElementById("yeniSicilNo").value.trim();
       const tcNo = document.getElementById("yeniTcNo").value.trim();
       const sifre = document.getElementById("yeniKullaniciSifre").value;
       const yetki = document.getElementById("yeniYapiYetkisi").checked;
-
       if (!ad || !sifre) return alert("Kullanıcı adı ve şifre zorunludur!");
-      if (sistem.kullanicilar.some(u => u.firma === firma && u.kullaniciAdi.toLowerCase() === ad.toLowerCase())) {
-        return alert("Bu firmada aynı kullanıcı adı zaten var!");
-      }
-
+      if (sistem.kullanicilar.some(u => u.firma === firma && u.kullaniciAdi.toLowerCase() === ad.toLowerCase())) return alert("Bu firmada aynı kullanıcı adı zaten var!");
       sistem.kullanicilar.push({ id: "u_" + Date.now(), firma, kullaniciAdi: ad, sicilNo, tcNo, sifre, rol: yetki ? "firma_admin" : "user", yapiYetkisi: yetki });
       await kaydetVeCiz();
     }
 
     async function yetkiDegistir(id) {
       const u = sistem.kullanicilar.find(x => x.id === id);
-      if (!u) return;
-      u.yapiYetkisi = !u.yapiYetkisi;
-      u.rol = u.yapiYetkisi ? "firma_admin" : "user";
-      await kaydetVeCiz();
+      if (u) { u.yapiYetkisi = !u.yapiYetkisi; u.rol = u.yapiYetkisi ? "firma_admin" : "user"; await kaydetVeCiz(); }
     }
 
     async function kullaniciSil(id) {
@@ -564,7 +481,108 @@
       }
     }
 
-    // --- 3. YAPILANDIRMA EKRANI ---
+    // --- 3. YAPILANDIRMA & REVİZE EKRANI ---
+    function duzenleBaslat(tur, sekmeId, blokIndex = -1, alanIndex = -1) {
+      duzenlemeModu = { tur, sekmeId, blokIndex, alanIndex };
+      yapilandirmaCiz();
+    }
+    function duzenleIptal() { duzenlemeModu = null; yapilandirmaCiz(); }
+
+    function revizePaneliHtml() {
+      if (!duzenlemeModu) return "";
+      const s = sistem.sekmeler.find(x => x.id === duzenlemeModu.sekmeId);
+      if (!s) return "";
+
+      if (duzenlemeModu.tur === "sekme") {
+        return `
+          <div class="revize-kutu">
+            <h3 style="margin:0 0 8px; color:#38bdf8;">✏️ Sekme Düzenle</h3>
+            <label>Sekme Adı</label>
+            <input id="revAd" value="${s.ad}" />
+            <button class="btn" onclick="revizeKaydet()">Değişiklikleri Kaydet</button>
+            <button class="btn" style="background:#475569; margin-left:6px;" onclick="duzenleIptal()">Vazgeç</button>
+          </div>`;
+      }
+      if (duzenlemeModu.tur === "blok") {
+        const b = s.bloklar[duzenlemeModu.blokIndex];
+        return `
+          <div class="revize-kutu">
+            <h3 style="margin:0 0 8px; color:#38bdf8;">✏️ Bölüm (Blok) Düzenle — ${s.ad}</h3>
+            <div class="form-grid">
+              <div><label>Bölüm Adı</label><input id="revAd" value="${b.ad}" /></div>
+              <div><label>Sağa Sütun Sayısı</label><input id="revCols" type="number" min="1" max="40" value="${b.gridCols || 12}" /></div>
+              <div><label>Aşağı Satır Kısıtı (0=sınırsız)</label><input id="revRows" type="number" min="0" max="40" value="${b.gridRows || 0}" /></div>
+            </div>
+            <button class="btn" onclick="revizeKaydet()">Değişiklikleri Kaydet</button>
+            <button class="btn" style="background:#475569; margin-left:6px;" onclick="duzenleIptal()">Vazgeç</button>
+          </div>`;
+      }
+      if (duzenlemeModu.tur === "alan") {
+        const a = s.bloklar[duzenlemeModu.blokIndex].alanlar[duzenlemeModu.alanIndex];
+        const blokSecenekleri = s.bloklar.map((b, idx) => `<option value="${idx}" ${idx === duzenlemeModu.blokIndex ? 'selected' : ''}>${b.ad} (${b.gridCols || 12} sütun)</option>`).join("");
+        return `
+          <div class="revize-kutu">
+            <h3 style="margin:0 0 8px; color:#38bdf8;">✏️ Alan (Kutu) Düzenle — ${s.ad}</h3>
+            <div class="form-grid">
+              <div><label>Alan Adı</label><input id="revAd" value="${a.ad}" /></div>
+              <div><label>Hangi Bölümde?</label><select id="revBlok">${blokSecenekleri}</select></div>
+              <div><label>Veri Tipi</label>
+                <select id="revTip">
+                  <option value="text" ${a.tip === 'text' ? 'selected' : ''}>Yazı</option>
+                  <option value="number" ${a.tip === 'number' ? 'selected' : ''}>Sayı</option>
+                  <option value="date" ${a.tip === 'date' ? 'selected' : ''}>Tarih</option>
+                  <option value="baglanti" ${a.tip === 'baglanti' ? 'selected' : ''}>🔗 Bağlantı</option>
+                </select>
+              </div>
+              <div><label>Sağa Genişlik (Sütun)</label><input id="revColSpan" type="number" min="1" max="40" value="${a.colSpan || 4}" /></div>
+              <div><label>Aşağı Uzunluk (Satır)</label><input id="revRowSpan" type="number" min="1" max="20" value="${a.rowSpan || 1}" /></div>
+              <div><label>Başlangıç Sütunu (Boş=Oto)</label><input id="revColStart" type="number" min="1" max="40" value="${a.colStart || ''}" /></div>
+              <div><label>Başlangıç Satırı (Boş=Oto)</label><input id="revRowStart" type="number" min="1" max="40" value="${a.rowStart || ''}" /></div>
+            </div>
+            <button class="btn" onclick="revizeKaydet()">Değişiklikleri Kaydet</button>
+            <button class="btn" style="background:#475569; margin-left:6px;" onclick="duzenleIptal()">Vazgeç</button>
+          </div>`;
+      }
+      return "";
+    }
+
+    async function revizeKaydet() {
+      if (!duzenlemeModu) return;
+      const s = sistem.sekmeler.find(x => x.id === duzenlemeModu.sekmeId);
+      if (!s) return;
+
+      const yeniAd = document.getElementById("revAd").value.trim();
+      if (!yeniAd) return alert("Ad boş olamaz!");
+
+      if (duzenlemeModu.tur === "sekme") {
+        s.ad = yeniAd;
+      } else if (duzenlemeModu.tur === "blok") {
+        const b = s.bloklar[duzenlemeModu.blokIndex];
+        b.ad = yeniAd;
+        b.gridCols = Math.max(1, parseInt(document.getElementById("revCols").value, 10) || 12);
+        b.gridRows = Math.max(0, parseInt(document.getElementById("revRows").value, 10) || 0);
+      } else if (duzenlemeModu.tur === "alan") {
+        const eskiBlokIdx = duzenlemeModu.blokIndex;
+        const yeniBlokIdx = parseInt(document.getElementById("revBlok").value, 10) || 0;
+        const a = s.bloklar[eskiBlokIdx].alanlar[duzenlemeModu.alanIndex];
+        a.ad = yeniAd;
+        a.tip = document.getElementById("revTip").value;
+        a.colSpan = Math.max(1, parseInt(document.getElementById("revColSpan").value, 10) || 3);
+        a.rowSpan = Math.max(1, parseInt(document.getElementById("revRowSpan").value, 10) || 1);
+        const cs = parseInt(document.getElementById("revColStart").value, 10);
+        const rs = parseInt(document.getElementById("revRowStart").value, 10);
+        if (!isNaN(cs) && cs > 0) a.colStart = cs; else delete a.colStart;
+        if (!isNaN(rs) && rs > 0) a.rowStart = rs; else delete a.rowStart;
+
+        if (yeniBlokIdx !== eskiBlokIdx) {
+          s.bloklar[eskiBlokIdx].alanlar.splice(duzenlemeModu.alanIndex, 1);
+          s.bloklar[yeniBlokIdx].alanlar.push(a);
+        }
+      }
+      duzenlemeModu = null;
+      await kaydetVeCiz();
+    }
+
     function yapilandirmaCiz() {
       const ekran = document.getElementById("anaEkran");
       const sekmeler = getAktifFirmaSekmeleri();
@@ -573,23 +591,44 @@
         ? `<p style="color:#64748b; font-size:13px;">Henüz sekme eklenmedi.</p>`
         : sekmeler.map(s => {
             const ustAd = s.ustSekmeId ? (sekmeler.find(u => u.id === s.ustSekmeId)?.ad + " ↳ ") : "";
-            const alanlarHtml = s.bloklar.map((b, bIdx) =>
-              b.alanlar.map((a, aIdx) => `
-                <div class="yapi-satir yapi-alt">
-                  <span>🔹 ${a.ad} <small style="color:#64748b;">(${a.tip} • ${b.ad})</small></span>
-                  <button class="btn-sm" onclick="alanSil('${s.id}', ${bIdx}, ${aIdx})">Sil</button>
+            const bloklarHtml = s.bloklar.map((b, bIdx) => {
+              const gCols = b.gridCols || 12;
+              const gRows = b.gridRows || 0;
+              const alanlarHtml = b.alanlar.map((a, aIdx) => {
+                const w = a.colSpan || 4;
+                const h = a.rowSpan || 1;
+                const pos = (a.colStart && a.rowStart) ? `Konum: ${a.colStart} sağa, ${a.rowStart} aşağı` : "Otomatik konum";
+                return `
+                  <div class="yapi-satir yapi-alan">
+                    <span>🔹 ${a.ad} <small style="color:#64748b;">(${a.tip} • Boyut: ${w}×${h} • ${pos})</small></span>
+                    <span>
+                      <button class="btn-sm btn-edit" onclick="duzenleBaslat('alan', '${s.id}', ${bIdx}, ${aIdx})">Düzenle</button>
+                      <button class="btn-sm" onclick="alanSil('${s.id}', ${bIdx}, ${aIdx})">Alanı Sil</button>
+                    </span>
+                  </div>`;
+              }).join("");
+              return `
+                <div class="yapi-satir yapi-blok">
+                  <span>📦 <b>Bölüm: ${b.ad}</b> <small style="color:#38bdf8;">[Izgara: ${gCols} sütun${gRows ? ' × ' + gRows + ' satır' : ''}]</small></span>
+                  <span>
+                    <button class="btn-sm btn-edit" onclick="duzenleBaslat('blok', '${s.id}', ${bIdx})">Düzenle</button>
+                    <button class="btn-sm" onclick="blokSil('${s.id}', ${bIdx})">Bölümü Sil</button>
+                  </span>
                 </div>
-              `).join("")
-            ).join("");
+                ${alanlarHtml}`;
+            }).join("");
+
             return `
-              <div style="margin-top:10px;">
+              <div style="margin-top:12px;">
                 <div class="yapi-satir">
                   <span><b>📁 [${firmaAdiBul(s.firma)}] ${ustAd}${s.ad}</b> <small style="color:#64748b;">(${s.kayitlar.length} kayıt)</small></span>
-                  <button class="btn-sm" onclick="sekmeSil('${s.id}')">Sekmeyi Sil</button>
+                  <span>
+                    <button class="btn-sm btn-edit" onclick="duzenleBaslat('sekme', '${s.id}')">Düzenle</button>
+                    <button class="btn-sm" onclick="sekmeSil('${s.id}')">Sekmeyi Sil</button>
+                  </span>
                 </div>
-                ${alanlarHtml}
-              </div>
-            `;
+                ${bloklarHtml}
+              </div>`;
           }).join("");
 
       const hedefFirmaSelect = aktifKullanici.rol === "super_admin"
@@ -604,17 +643,18 @@
           <select id="turSecimi" onchange="formuGuncelle()">
             <option value="ana_sekme">1. Solda Yeni Ana Sekme</option>
             <option value="alt_sekme">2. Bir Sekmenin Alt Sekmesi</option>
-            <option value="blok">3. Sayfa Düzeni / Yeni Bölüm (Blok)</option>
-            <option value="alan">4. Sayfaya Ek Bilgi / Kutu (veya Sekme Bağlantısı)</option>
+            <option value="blok">3. Sayfa Düzeni / Yeni Bölüm (Izgara Parametreli)</option>
+            <option value="alan">4. Bölüme Alan / Kutu Ekle (Boyut & Konum Seçimli)</option>
           </select>
           <div id="dinamikForm"></div>
           <button class="btn" onclick="elemanEkle()">Buluta Ekle</button>
         </div>
         <div class="card">
-          <h3>📋 Mevcut Yapı</h3>
+          <h3>📋 Mevcut Yapı (Oluştur • Düzenle • Sil)</h3>
+          <p style="color:#94a3b8; font-size:12px;">Hatalı oluşturduğun her sekme, bölüm veya alanı <b>Düzenle</b> butonuyla anında revize edebilirsin.</p>
+          ${revizePaneliHtml()}
           ${yapiListesiHtml}
-        </div>
-      `;
+        </div>`;
       formuGuncelle();
     }
 
@@ -623,15 +663,62 @@
       const alan = document.getElementById("dinamikForm");
       const sekmeSecenekleri = getAktifFirmaSekmeleri().map(s => `<option value="${s.id}">[${firmaAdiBul(s.firma)}] ${s.ad}</option>`).join("");
 
-      if (tur === "ana_sekme") {
-        alan.innerHTML = `<label>Sekme Adı</label><input id="yeniAd" placeholder="Örn: Firma Bilgileri" />`;
-      } else if (tur === "alt_sekme") {
-        alan.innerHTML = `<label>Üst Sekme</label><select id="hedefSekme">${sekmeSecenekleri || '<option value="">Önce sekme ekle</option>'}</select><label>Alt Sekme Adı</label><input id="yeniAd" placeholder="Örn: Şubeler" />`;
-      } else if (tur === "blok") {
-        alan.innerHTML = `<label>Sekme</label><select id="hedefSekme">${sekmeSecenekleri || '<option value="">Önce sekme ekle</option>'}</select><label>Bölüm Adı</label><input id="yeniAd" placeholder="Örn: İletişim" />`;
+      if (tur === "ana_sekme") alan.innerHTML = `<label>Sekme Adı</label><input id="yeniAd" placeholder="Örn: Üretim" />`;
+      else if (tur === "alt_sekme") alan.innerHTML = `<label>Üst Sekme</label><select id="hedefSekme">${sekmeSecenekleri || '<option value="">Önce sekme ekle</option>'}</select><label>Alt Sekme Adı</label><input id="yeniAd" placeholder="Örn: Ürün Kartı" />`;
+      else if (tur === "blok") {
+        alan.innerHTML = `
+          <div class="form-grid">
+            <div><label>Sekme</label><select id="hedefSekme">${sekmeSecenekleri || '<option value="">Önce sekme ekle</option>'}</select></div>
+            <div><label>Bölüm (Blok) Adı</label><input id="yeniAd" placeholder="Örn: Temel Bilgiler" /></div>
+            <div><label>Sağa Sütun Sayısı (Genişlik)</label><input id="blokCols" type="number" min="1" max="40" value="12" /></div>
+            <div><label>Aşağı Satır Kısıtı (Opsiyonel)</label><input id="blokRows" type="number" min="0" max="40" value="0" placeholder="0 = sınırsız" /></div>
+          </div>`;
       } else if (tur === "alan") {
-        alan.innerHTML = `<label>Sekme</label><select id="hedefSekme">${sekmeSecenekleri || '<option value="">Önce sekme ekle</option>'}</select><label>Alan Adı</label><input id="yeniAd" placeholder="Örn: Müşteri" /><label>Veri Tipi</label><select id="veriTipi" onchange="baglantiSecimiGuncelle()"><option value="text">Yazı</option><option value="number">Sayı</option><option value="date">Tarih</option><option value="baglanti">🔗 Başka Sekmeden Bağlantı</option></select><div id="baglantiKutusu"></div>`;
+        alan.innerHTML = `
+          <div class="form-grid">
+            <div><label>Hangi Sekmeye?</label><select id="hedefSekme" onchange="blokSecenekleriniGuncelle()">${sekmeSecenekleri || '<option value="">Önce sekme ekle</option>'}</select></div>
+            <div><label>Hangi Bölümün İçine?</label><select id="hedefBlok" onchange="izgaraOnizlemeCiz()"></select></div>
+            <div><label>Alan (Kutu) Adı</label><input id="yeniAd" placeholder="Örn: Ürün Kodu" /></div>
+            <div><label>Veri Tipi</label><select id="veriTipi" onchange="baglantiSecimiGuncelle()"><option value="text">Yazı</option><option value="number">Sayı</option><option value="date">Tarih</option><option value="baglanti">🔗 Başka Sekmeden Bağlantı</option></select></div>
+          </div>
+          <div class="form-grid" style="margin-top:8px;">
+            <div><label>Sağa Genişlik (Sütun)</label><input id="alanColSpan" type="number" min="1" max="40" value="3" /></div>
+            <div><label>Aşağı Uzunluk (Satır)</label><input id="alanRowSpan" type="number" min="1" max="20" value="1" /></div>
+            <div><label>Başlangıç Sütunu (Opsiyonel)</label><input id="alanColStart" type="number" min="1" max="40" placeholder="Otomatik" /></div>
+            <div><label>Başlangıç Satırı (Opsiyonel)</label><input id="alanRowStart" type="number" min="1" max="40" placeholder="Otomatik" /></div>
+          </div>
+          <div id="baglantiKutusu"></div>
+          <div id="izgaraOnizleme"></div>`;
+        blokSecenekleriniGuncelle();
       }
+    }
+
+    function blokSecenekleriniGuncelle() {
+      const sekmeSelect = document.getElementById("hedefSekme");
+      const blokSelect = document.getElementById("hedefBlok");
+      if (!sekmeSelect || !blokSelect) return;
+      const sekme = sistem.sekmeler.find(s => s.id === sekmeSelect.value);
+      if (!sekme || sekme.bloklar.length === 0) { blokSelect.innerHTML = `<option value="0">Genel Bilgiler</option>`; return; }
+      blokSelect.innerHTML = sekme.bloklar.map((b, idx) => `<option value="${idx}">${b.ad} (${b.gridCols || 12} sütun)</option>`).join("");
+      izgaraOnizlemeCiz();
+    }
+
+    function izgaraOnizlemeCiz() {
+      const kutu = document.getElementById("izgaraOnizleme");
+      if (!kutu) return;
+      const sekme = sistem.sekmeler.find(s => s.id === document.getElementById("hedefSekme").value);
+      const bIdx = parseInt(document.getElementById("hedefBlok").value, 10) || 0;
+      const blok = sekme ? sekme.bloklar[bIdx] : null;
+      if (!blok) { kutu.innerHTML = ""; return; }
+      const cols = blok.gridCols || 12;
+      const itemsHtml = blok.alanlar.map(a => {
+        const w = Math.min(a.colSpan || 4, cols);
+        const h = a.rowSpan || 1;
+        const gc = a.colStart ? `${a.colStart} / span ${w}` : `span ${w}`;
+        const gr = a.rowStart ? `${a.rowStart} / span ${h}` : `span ${h}`;
+        return `<div class="grid-preview-cell" style="grid-column:${gc}; grid-row:${gr};">${a.ad} (${w}×${h})</div>`;
+      }).join("");
+      kutu.innerHTML = `<div class="grid-preview"><div style="font-size:11px; color:#38bdf8; margin-bottom:6px;">📐 Canlı Yerleşim Haritası — <b>${blok.ad}</b> (${cols} sütun${blok.gridRows ? ' × ' + blok.gridRows + ' satır kısıt' : ''})</div><div style="display:grid; grid-template-columns: repeat(${cols}, minmax(26px, 1fr)); grid-auto-rows: 28px; gap: 4px;">${itemsHtml || '<div style="grid-column: 1 / -1; color:#64748b; font-size:12px;">Henüz kutucuk eklenmedi.</div>'}</div></div>`;
     }
 
     function baglantiSecimiGuncelle() {
@@ -657,27 +744,36 @@
       if (!ad) return alert("Lütfen bir isim yaz!");
       const hedefFirma = aktifKullanici.rol === "super_admin" ? document.getElementById("sekmeFirma").value : aktifKullanici.firma;
 
-      if (tur === "ana_sekme") {
-        sistem.sekmeler.push({ id: "s_" + Date.now(), firma: hedefFirma, ad, ustSekmeId: null, bloklar: [{ ad: "Genel Bilgiler", alanlar: [] }], kayitlar: [] });
-      } else if (tur === "alt_sekme") {
+      if (tur === "ana_sekme") sistem.sekmeler.push({ id: "s_" + Date.now(), firma: hedefFirma, ad, ustSekmeId: null, bloklar: [{ ad: "Genel Bilgiler", gridCols: 12, gridRows: 0, alanlar: [] }], kayitlar: [] });
+      else if (tur === "alt_sekme") {
         const ustId = document.getElementById("hedefSekme").value;
         const ust = sistem.sekmeler.find(s => s.id === ustId);
         if (!ust) return alert("Önce bir ana sekme oluşturmalısın!");
-        sistem.sekmeler.push({ id: "s_" + Date.now(), firma: ust.firma, ad, ustSekmeId: ustId, bloklar: [{ ad: "Genel Bilgiler", alanlar: [] }], kayitlar: [] });
+        sistem.sekmeler.push({ id: "s_" + Date.now(), firma: ust.firma, ad, ustSekmeId: ustId, bloklar: [{ ad: "Genel Bilgiler", gridCols: 12, gridRows: 0, alanlar: [] }], kayitlar: [] });
       } else if (tur === "blok") {
         const sekme = sistem.sekmeler.find(s => s.id === document.getElementById("hedefSekme").value);
         if (!sekme) return alert("Önce bir sekme oluşturmalısın!");
-        sekme.bloklar.push({ ad, alanlar: [] });
+        const gridCols = Math.max(1, parseInt(document.getElementById("blokCols").value, 10) || 12);
+        const gridRows = Math.max(0, parseInt(document.getElementById("blokRows").value, 10) || 0);
+        sekme.bloklar.push({ ad, gridCols, gridRows, alanlar: [] });
       } else if (tur === "alan") {
         const sekme = sistem.sekmeler.find(s => s.id === document.getElementById("hedefSekme").value);
         if (!sekme) return alert("Önce bir sekme oluşturmalısın!");
+        const blokIndex = parseInt(document.getElementById("hedefBlok").value, 10) || 0;
         const tip = document.getElementById("veriTipi").value;
-        const yeniAlan = { ad, tip };
+        const colSpan = Math.max(1, parseInt(document.getElementById("alanColSpan").value, 10) || 3);
+        const rowSpan = Math.max(1, parseInt(document.getElementById("alanRowSpan").value, 10) || 1);
+        const colStartRaw = parseInt(document.getElementById("alanColStart").value, 10);
+        const rowStartRaw = parseInt(document.getElementById("alanRowStart").value, 10);
+        const yeniAlan = { ad, tip, colSpan, rowSpan };
+        if (!isNaN(colStartRaw) && colStartRaw > 0) yeniAlan.colStart = colStartRaw;
+        if (!isNaN(rowStartRaw) && rowStartRaw > 0) yeniAlan.rowStart = rowStartRaw;
         if (tip === "baglanti") {
           yeniAlan.kaynakSekmeId = document.getElementById("kaynakSekme").value;
           yeniAlan.kaynakAlan = document.getElementById("kaynakAlan").value;
         }
-        sekme.bloklar[sekme.bloklar.length - 1].alanlar.push(yeniAlan);
+        if (!sekme.bloklar[blokIndex]) sekme.bloklar.push({ ad: "Genel Bilgiler", gridCols: 12, gridRows: 0, alanlar: [] });
+        sekme.bloklar[blokIndex].alanlar.push(yeniAlan);
       }
       await kaydetVeCiz();
     }
@@ -689,7 +785,13 @@
         await kaydetVeCiz();
       }
     }
-
+    async function blokSil(sekmeId, blokIndex) {
+      const sekme = sistem.sekmeler.find(s => s.id === sekmeId);
+      if (sekme && confirm(`"${sekme.bloklar[blokIndex].ad}" bölümünü silmek istediğine emin misin?`)) {
+        sekme.bloklar.splice(blokIndex, 1);
+        await kaydetVeCiz();
+      }
+    }
     async function alanSil(sekmeId, blokIndex, alanIndex) {
       const sekme = sistem.sekmeler.find(s => s.id === sekmeId);
       if (sekme && confirm("Bu alanı silmek istediğine emin misin?")) {
@@ -697,7 +799,6 @@
         await kaydetVeCiz();
       }
     }
-
     async function kayitSil(sekmeId, kayitIndex) {
       const sekme = sistem.sekmeler.find(s => s.id === sekmeId);
       if (sekme && confirm("Bu satırı silmek istediğine emin misin?")) {
@@ -706,21 +807,31 @@
       }
     }
 
+    // --- 4. SEKME SAYFASI ---
     function sekmeSayfasiCiz(id) {
       const sekme = getAktifFirmaSekmeleri().find(s => s.id === id);
       if (!sekme) return sayfaAc(aktifKullanici.yapiYetkisi ? "yapilandirma" : "yetki_yok");
       const ekran = document.getElementById("anaEkran");
 
       const blokHtml = sekme.bloklar.map(blok => {
+        const cols = blok.gridCols || 12;
         const alanlarHtml = blok.alanlar.map(a => {
+          const w = Math.min(a.colSpan || 4, cols);
+          const h = a.rowSpan || 1;
+          const gc = a.colStart ? `${a.colStart} / span ${w}` : `span ${w}`;
+          const gr = a.rowStart ? `${a.rowStart} / span ${h}` : `span ${h}`;
+          const boxStyle = `grid-column: ${gc}; grid-row: ${gr};`;
           if (a.tip === "baglanti") {
             const kaynak = sistem.sekmeler.find(s => s.id === a.kaynakSekmeId);
             const secenekler = kaynak ? kaynak.kayitlar.map(k => `<option value="${k[a.kaynakAlan] || ''}">${k[a.kaynakAlan] || '-'}</option>`).join("") : "";
-            return `<label>${a.ad} <span class="badge">🔗 ${kaynak ? kaynak.ad : 'Silinmiş'}</span></label><select class="veri-girisi" data-alan="${a.ad}"><option value="">Seçiniz...</option>${secenekler}</select>`;
+            return `<div class="erp-field-box" style="${boxStyle}"><label class="erp-field-label">${a.ad} <span class="badge">🔗 ${kaynak ? kaynak.ad : 'Silinmiş'}</span></label><select class="veri-girisi erp-field-input" data-alan="${a.ad}"><option value="">Seçiniz...</option>${secenekler}</select></div>`;
           }
-          return `<label>${a.ad}</label><input class="veri-girisi" data-alan="${a.ad}" type="${a.tip}" placeholder="${a.ad} gir..." />`;
+          if (h > 1 && a.tip === "text") {
+            return `<div class="erp-field-box" style="${boxStyle}"><label class="erp-field-label">${a.ad}</label><textarea class="veri-girisi erp-field-input" data-alan="${a.ad}" placeholder="${a.ad} gir..."></textarea></div>`;
+          }
+          return `<div class="erp-field-box" style="${boxStyle}"><label class="erp-field-label">${a.ad}</label><input class="veri-girisi erp-field-input" data-alan="${a.ad}" type="${a.tip}" placeholder="${a.ad} gir..." /></div>`;
         }).join("");
-        return `<div class="blok"><h3>${blok.ad}</h3>${alanlarHtml || '<p style="color:#64748b;font-size:13px;">Henüz alan eklenmedi.</p>'}</div>`;
+        return `<div class="blok"><div class="blok-baslik"><h3>${blok.ad}</h3><span style="font-size:11px; color:#64748b;">Izgara: ${cols} sütun${blok.gridRows ? ' × ' + blok.gridRows + ' satır' : ''}</span></div>${alanlarHtml ? `<div class="erp-grid" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr)); grid-auto-rows: minmax(58px, auto);">${alanlarHtml}</div>` : '<p style="color:#64748b;font-size:13px;margin:0;">Henüz alan eklenmedi.</p>'}</div>`;
       }).join("");
 
       const tumAlanlar = sekme.bloklar.flatMap(b => b.alanlar.map(a => a.ad));
@@ -730,7 +841,6 @@
         const satirlar = sekme.kayitlar.map((k, idx) => `<tr>${tumAlanlar.map(a => `<td>${k[a] || "-"}</td>`).join("")}<td><button class="btn-sm" onclick="kayitSil('${sekme.id}', ${idx})">Sil</button></td></tr>`).join("");
         tabloHtml = `<div class="card"><h3>Kayıtlı Veriler</h3><table><tr>${basliklar}</tr>${satirlar}</table></div>`;
       }
-
       ekran.innerHTML = `<div class="card"><h1>📁 ${sekme.ad}</h1>${blokHtml}${tumAlanlar.length > 0 ? `<button class="btn" onclick="veriKaydet('${sekme.id}')">Buluta Kaydet</button>` : ""}</div>${tabloHtml}`;
     }
 

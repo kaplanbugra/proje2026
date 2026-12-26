@@ -2,27 +2,91 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <title>Proje2026 — Bulut Yapılandırma Motoru</title>
-  <!-- Supabase Bağlantı Kütüphanesi -->
+  <title>BBK | Proje2026 — Bulut ERP & No-Code Platformu</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; display: flex; height: 100vh; background: #0f172a; color: #f8fafc; }
-    .sidebar { width: 260px; background: #1e293b; border-right: 1px solid #334155; padding: 16px; overflow-y: auto; }
-    .sidebar h2 { font-size: 18px; color: #38bdf8; margin: 0 0 6px 0; }
-    .durum { font-size: 12px; color: #10b981; margin-bottom: 14px; display: block; }
-    .menu-btn { width: 100%; text-align: left; padding: 10px; margin-bottom: 6px; background: #334155; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; }
+
+    /* --- 1. LANDING / TANITIM & SATIŞ SAYFASI --- */
+    #girisSayfasi { display: block; width: 100%; background: radial-gradient(circle at top right, #1e3a5f 0%, #0f172a 45%); }
+    .navbar { display: flex; justify-content: space-between; align-items: center; padding: 18px 8%; border-bottom: 1px solid #1e293b; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10; }
+    .nav-logo { font-size: 20px; font-weight: bold; color: #38bdf8; }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; }
+    .nav-links a:hover { color: #38bdf8; }
+    .nav-btn { background: #0284c7; color: white; border: none; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .nav-btn:hover { background: #0369a1; }
+
+    .hero { text-align: center; padding: 80px 8% 60px; max-width: 960px; margin: 0 auto; }
+    .hero-badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 6px 14px; border-radius: 99px; font-size: 12px; margin-bottom: 18px; }
+    .hero h1 { font-size: 44px; line-height: 1.2; margin: 0 0 18px; }
+    .hero h1 span { color: #38bdf8; }
+    .hero p { font-size: 17px; color: #94a3b8; line-height: 1.6; max-width: 680px; margin: 0 auto 30px; }
+    .hero-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn-hero { padding: 13px 26px; border-radius: 8px; border: none; font-size: 15px; font-weight: bold; cursor: pointer; text-decoration: none; }
+    .btn-hero-primary { background: #0284c7; color: white; }
+    .btn-hero-primary:hover { background: #0369a1; }
+    .btn-hero-sec { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .btn-hero-sec:hover { border-color: #38bdf8; }
+
+    .section { padding: 60px 8%; max-width: 1180px; margin: 0 auto; }
+    .section-title { text-align: center; margin-bottom: 40px; }
+    .section-title h2 { font-size: 30px; margin: 0 0 10px; }
+    .section-title p { color: #94a3b8; font-size: 15px; margin: 0; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+    .feat-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 26px; }
+    .feat-icon { font-size: 28px; margin-bottom: 12px; }
+    .feat-card h3 { margin: 0 0 10px; font-size: 18px; color: #f8fafc; }
+    .feat-card p { margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.5; }
+
+    .price-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; }
+    .price-card.featured { border-color: #38bdf8; box-shadow: 0 0 25px rgba(56, 189, 248, 0.15); }
+    .price-card h3 { margin: 0; font-size: 20px; }
+    .price-val { font-size: 32px; font-weight: bold; color: #38bdf8; margin: 14px 0; }
+    .price-val small { font-size: 13px; color: #94a3b8; font-weight: normal; }
+    .price-list { list-style: none; padding: 0; margin: 0 0 24px; color: #cbd5e1; font-size: 14px; line-height: 2; flex: 1; }
+    .landing-footer { text-align: center; padding: 28px 8%; border-top: 1px solid #1e293b; color: #64748b; font-size: 13px; }
+
+    /* --- 2. ŞİFRELEME / OTURUM AÇMA EKRANI --- */
+    .full-screen { display: flex; align-items: center; justify-content: center; height: 100vh; width: 100vw; padding: 20px; }
+    .auth-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 36px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    .auth-card h1 { margin: 0 0 10px 0; color: #38bdf8; font-size: 26px; }
+    .auth-card p { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+    .auth-card label { text-align: left; }
+    .auth-err { color: #ef4444; font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+    /* --- 3. ANA UYGULAMA --- */
+    #appContainer { display: none; height: 100vh; width: 100vw; }
+    .sidebar { width: 260px; background: #1e293b; border-right: 1px solid #334155; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; }
+    .sidebar h2 { font-size: 18px; color: #38bdf8; margin: 0 0 4px 0; }
+    .durum { font-size: 12px; color: #10b981; margin-bottom: 6px; display: block; }
+    .aktif-kullanici { font-size: 12px; color: #cbd5e1; background: #0f172a; padding: 6px 8px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #334155; }
+    .menu-btn { width: 100%; text-align: left; padding: 10px; margin-bottom: 6px; background: #334155; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .menu-btn:hover, .menu-btn.active { background: #0284c7; }
     .sub-btn { width: 90%; margin-left: 10%; font-size: 13px; background: #0f172a; }
+    .logout-btn { margin-top: auto; background: #7f1d1d; }
+    .logout-btn:hover { background: #ef4444; }
+
     .main { flex: 1; padding: 24px; overflow-y: auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; max-width: 820px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; max-width: 840px; }
     label { display: block; margin-top: 12px; font-size: 13px; color: #94a3b8; }
     input, select { width: 100%; padding: 10px; margin-top: 4px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; }
+    .checkbox-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid #334155; }
+    .checkbox-row input { width: auto; margin: 0; }
+    .checkbox-row label { margin: 0; color: #f8fafc; cursor: pointer; }
     .btn { margin-top: 16px; padding: 10px 18px; background: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-primary { background: #0284c7; width: 100%; padding: 12px; font-size: 15px; }
     .btn-sm { padding: 5px 10px; font-size: 12px; margin-top: 0; border-radius: 4px; cursor: pointer; border: none; background: #ef4444; color: white; }
     .btn-sm:hover { background: #dc2626; }
+    .btn-toggle { background: #334155; margin-right: 6px; }
+    .btn-toggle.on { background: #0284c7; }
     .blok { border: 1px dashed #475569; padding: 14px; border-radius: 8px; margin-top: 12px; background: #0f172a; }
     .badge { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #0284c7; color: white; margin-left: 6px; }
+    .badge-ok { background: #10b981; }
+    .badge-no { background: #64748b; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     th, td { border: 1px solid #334155; padding: 8px; text-align: left; font-size: 14px; }
     th { background: #0f172a; color: #38bdf8; }
@@ -32,16 +96,122 @@
 </head>
 <body>
 
-  <div class="sidebar">
-    <h2>Proje2026</h2>
-    <span class="durum" id="bulutDurum">⏳ Buluta bağlanılıyor...</span>
-    <button class="menu-btn active" onclick="sayfaAc('yapilandirma')">⚙️ Yapılandırma Ekranı</button>
-    <hr style="border-color:#334155; margin: 12px 0;">
-    <div id="dinamikMenu"></div>
+  <!-- 1. BBK TANITIM & SATIŞ SAYFASI -->
+  <div id="girisSayfasi">
+    <header class="navbar">
+      <div class="nav-logo">🚀 BBK • Proje2026</div>
+      <div class="nav-links">
+        <a href="#avantajlar">Avantajlar</a>
+        <a href="#paketler">Paketler</a>
+        <button class="nav-btn" onclick="ekranGoster('sifre')">Sisteme Giriş Yap</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <span class="hero-badge">☁️ Bulut Tabanlı No-Code ERP Motoru</span>
+      <h1>İşletmenizi <span>Kod Yazmadan</span> Dijitale Taşıyın</h1>
+      <p>Kendi sekmelerinizi, formlarınızı, veri bağlantılarınızı ve kullanıcı yetkilerinizi dakikalar içinde oluşturun. Tüm değişiklikler Supabase bulutunda anında her cihazda canlı olarak güncellenir.</p>
+      <div class="hero-actions">
+        <button class="btn-hero btn-hero-primary" onclick="ekranGoster('sifre')">Sisteme Giriş Yap →</button>
+        <a class="btn-hero btn-hero-sec" href="#avantajlar">Özellikleri İncele</a>
+      </div>
+      <div id="girisBulutDurum" style="margin-top:22px; font-size:12px; color:#94a3b8;">⏳ Bulut bağlantısı kontrol ediliyor...</div>
+    </section>
+
+    <section id="avantajlar" class="section">
+      <div class="section-title">
+        <h2>Uygulama Avantajları</h2>
+        <p>Esnek mimarisiyle her ölçekteki işletmeye kolayca uyum sağlar.</p>
+      </div>
+      <div class="grid-3">
+        <div class="feat-card">
+          <div class="feat-icon">🧩</div>
+          <h3>No-Code Yapılandırma</h3>
+          <p>Yazılımcıya ihtiyaç duymadan yeni sekmeler, alt sekmeler, bölümler ve sekme bağlantılı alanlar oluşturun.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">☁️</div>
+          <h3>Gerçek Zamanlı Bulut</h3>
+          <p>Supabase altyapısı sayesinde verileriniz güvenle bulutta saklanır; bilgisayar ve telefondan anında erişilir.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🔐</div>
+          <h3>Rol Bazlı Yetkilendirme</h3>
+          <p>Ana blok ve site yapılandırma yetkisini sadece yöneticilere verin, diğer kullanıcıları güvenle yönetin.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="paketler" class="section">
+      <div class="section-title">
+        <h2>Paketler & Fiyatlandırma</h2>
+        <p>İhtiyacınıza uygun planla hemen başlayın.</p>
+      </div>
+      <div class="grid-3">
+        <div class="price-card">
+          <h3>Başlangıç</h3>
+          <div class="price-val">₺0 <small>/ ay</small></div>
+          <ul class="price-list">
+            <li>✓ 3 Ana Sekme</li>
+            <li>✓ Bulut Veri Kaydı</li>
+            <li>✓ 1 Yönetici Kullanıcı</li>
+          </ul>
+          <button class="btn-hero btn-hero-sec" onclick="ekranGoster('sifre')">Giriş Yap</button>
+        </div>
+        <div class="price-card featured">
+          <h3>Profesyonel</h3>
+          <div class="price-val">₺499 <small>/ ay</small></div>
+          <ul class="price-list">
+            <li>✓ Sınırsız Sekme & Alt Sekme</li>
+            <li>✓ Sekmeler Arası Bağlantı</li>
+            <li>✓ Çoklu Kullanıcı & Yetki Yönetimi</li>
+          </ul>
+          <button class="btn-hero btn-hero-primary" onclick="ekranGoster('sifre')">Hemen Başla</button>
+        </div>
+        <div class="price-card">
+          <h3>Kurumsal</h3>
+          <div class="price-val">Özel <small>Teklif</small></div>
+          <ul class="price-list">
+            <li>✓ Özel Sunucu & Alan Adı</li>
+            <li>✓ Sınırsız Kullanıcı</li>
+            <li>✓ 7/24 Teknik Destek</li>
+          </ul>
+          <button class="btn-hero btn-hero-sec" onclick="ekranGoster('sifre')">İletişime Geç</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      © 2026 BBK — Proje2026 Bulut ERP Platformu. Tüm hakları saklıdır.
+    </footer>
   </div>
 
-  <div class="main" id="anaEkran">
-    <div class="card"><h2>Yükleniyor...</h2></div>
+  <!-- 2. ŞİFRELEME / OTURUM AÇMA SAYFASI -->
+  <div id="sifreSayfasi" class="full-screen" style="display:none;">
+    <div class="auth-card">
+      <h1>🔒 Güvenli Giriş</h1>
+      <p>Lütfen kullanıcı adı ve şifrenizi girin.</p>
+      <label>Kullanıcı Adı</label>
+      <input id="loginUser" placeholder="Örn: admin" onkeydown="if(event.key==='Enter') girisYap()" />
+      <label>Şifre</label>
+      <input id="loginPass" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter') girisYap()" />
+      <div class="auth-err" id="loginHata"></div>
+      <button class="btn btn-primary" onclick="girisYap()">Oturum Aç</button>
+      <button class="btn" style="background:transparent; color:#94a3b8; width:100%; margin-top:8px;" onclick="ekranGoster('giris')">← Ana Sayfaya Dön</button>
+    </div>
+  </div>
+
+  <!-- 3. ANA SİSTEM -->
+  <div id="appContainer">
+    <div class="sidebar">
+      <h2>Proje2026</h2>
+      <span class="durum" id="bulutDurum">☁️ Bulut Bağlı</span>
+      <div class="aktif-kullanici" id="aktifKullaniciBilgi"></div>
+      <div id="yoneticiMenu"></div>
+      <div id="dinamikMenu"></div>
+      <button class="menu-btn logout-btn" onclick="cikisYap()">🚪 Çıkış Yap</button>
+    </div>
+    <div class="main" id="anaEkran"></div>
   </div>
 
   <script>
@@ -50,11 +220,19 @@
     const SUPABASE_KEY = "sb_publishable_AJS5yuXPtXR_DIZ35UhCfw_JN8RP1aa";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let sistem = { sekmeler: [] };
+    let sistem = { sekmeler: [], kullanicilar: [] };
+    let aktifKullanici = null;
     let aktifSayfa = "yapilandirma";
 
+    function ekranGoster(ad) {
+      document.getElementById("girisSayfasi").style.display = ad === "giris" ? "block" : "none";
+      document.getElementById("sifreSayfasi").style.display = ad === "sifre" ? "flex" : "none";
+      document.getElementById("appContainer").style.display = ad === "app" ? "flex" : "none";
+      if (ad === "giris") window.scrollTo(0, 0);
+    }
+
     async function buluttanYukle() {
-      const durum = document.getElementById("bulutDurum");
+      const girisDurum = document.getElementById("girisBulutDurum");
       const { data, error } = await db
         .from("sistem_ayarlari")
         .select("veri")
@@ -62,22 +240,26 @@
         .single();
 
       if (error) {
-        durum.style.color = "#ef4444";
-        durum.innerText = "⚠️ Bağlantı hatası! SQL çalıştı mı?";
-        document.getElementById("anaEkran").innerHTML = `<div class="card"><h3>Bulut Hatası</h3><p>${error.message}</p></div>`;
+        girisDurum.style.color = "#ef4444";
+        girisDurum.innerText = "⚠️ Bulut bağlantı hatası: " + error.message;
         return;
       }
 
       sistem = data.veri || { sekmeler: [] };
-      durum.style.color = "#10b981";
-      durum.innerText = "☁️ Bulut Bağlı (Canlı)";
-      ekraniCiz();
+      if (!sistem.kullanicilar || sistem.kullanicilar.length === 0) {
+        sistem.kullanicilar = [
+          { id: "u_admin", kullaniciAdi: "admin", sifre: "1234", yapiYetkisi: true }
+        ];
+        await bulutaYaz();
+      }
+
+      girisDurum.style.color = "#10b981";
+      girisDurum.innerText = "☁️ Bulut Bağlı — Sistem Hazır";
     }
 
-    async function kaydetVeCiz() {
+    async function bulutaYaz() {
       const durum = document.getElementById("bulutDurum");
-      durum.style.color = "#eab308";
-      durum.innerText = "💾 Kaydediliyor...";
+      if (durum) { durum.style.color = "#eab308"; durum.innerText = "💾 Kaydediliyor..."; }
 
       const { error } = await db
         .from("sistem_ayarlari")
@@ -85,21 +267,77 @@
         .eq("id", "ana_sistem");
 
       if (error) {
-        durum.style.color = "#ef4444";
-        durum.innerText = "❌ Kayıt başarısız!";
+        if (durum) { durum.style.color = "#ef4444"; durum.innerText = "❌ Kayıt başarısız!"; }
         alert("Buluta kaydedilemedi: " + error.message);
-        return;
+        return false;
       }
 
-      durum.style.color = "#10b981";
-      durum.innerText = "☁️ Bulut Bağlı (Güncel)";
+      if (durum) { durum.style.color = "#10b981"; durum.innerText = "☁️ Bulut Bağlı (Güncel)"; }
+      return true;
+    }
+
+    async function kaydetVeCiz() {
+      await bulutaYaz();
       ekraniCiz();
     }
 
+    function girisYap() {
+      const user = document.getElementById("loginUser").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const hata = document.getElementById("loginHata");
+
+      const bulunan = (sistem.kullanicilar || []).find(
+        u => u.kullaniciAdi === user && u.sifre === pass
+      );
+
+      if (!bulunan) {
+        hata.innerText = "Kullanıcı adı veya şifre hatalı!";
+        return;
+      }
+
+      hata.innerText = "";
+      aktifKullanici = bulunan;
+
+      if (aktifKullanici.yapiYetkisi) {
+        aktifSayfa = "yapilandirma";
+      } else {
+        aktifSayfa = sistem.sekmeler.length > 0 ? sistem.sekmeler[0].id : "yetki_yok";
+      }
+
+      ekranGoster("app");
+      ekraniCiz();
+    }
+
+    function cikisYap() {
+      aktifKullanici = null;
+      document.getElementById("loginPass").value = "";
+      ekranGoster("giris");
+    }
+
     function ekraniCiz() {
+      document.getElementById("aktifKullaniciBilgi").innerHTML =
+        `👤 <b>${aktifKullanici.kullaniciAdi}</b> • ${aktifKullanici.yapiYetkisi ? '<span style="color:#10b981;">Yapı Yöneticisi</span>' : '<span style="color:#94a3b8;">Standart Kullanıcı</span>'}`;
+
+      const yoneticiMenu = document.getElementById("yoneticiMenu");
+      if (aktifKullanici.yapiYetkisi) {
+        yoneticiMenu.innerHTML = `
+          <button class="menu-btn ${aktifSayfa === 'yapilandirma' ? 'active' : ''}" onclick="sayfaAc('yapilandirma')">⚙️ Yapılandırma Ekranı</button>
+          <button class="menu-btn ${aktifSayfa === 'yetkilendirme' ? 'active' : ''}" onclick="sayfaAc('yetkilendirme')">🔐 Kullanıcı Yetkilendirme</button>
+          <hr style="border-color:#334155; margin: 10px 0;">
+        `;
+      } else {
+        yoneticiMenu.innerHTML = "";
+      }
+
       menuCiz();
-      if (aktifSayfa === "yapilandirma") yapilandirmaCiz();
-      else sekmeSayfasiCiz(aktifSayfa);
+
+      if (aktifSayfa === "yapilandirma" && aktifKullanici.yapiYetkisi) yapilandirmaCiz();
+      else if (aktifSayfa === "yetkilendirme" && aktifKullanici.yapiYetkisi) yetkilendirmeCiz();
+      else if (aktifSayfa === "yetki_yok") {
+        document.getElementById("anaEkran").innerHTML = `<div class="card"><h3>Hoş geldiniz</h3><p style="color:#94a3b8;">Henüz görüntülenecek bir modül eklenmemiş. Yöneticinizden sekme eklemesini isteyebilirsiniz.</p></div>`;
+      } else {
+        sekmeSayfasiCiz(aktifSayfa);
+      }
     }
 
     function menuCiz() {
@@ -127,10 +365,83 @@
       ekraniCiz();
     }
 
+    function yetkilendirmeCiz() {
+      const ekran = document.getElementById("anaEkran");
+      const satirlar = (sistem.kullanicilar || []).map(u => `
+        <tr>
+          <td><b>${u.kullaniciAdi}</b></td>
+          <td>${u.yapiYetkisi ? '<span class="badge badge-ok">Ana Blok Yetkisi Var</span>' : '<span class="badge badge-no">Sadece Kullanıcı</span>'}</td>
+          <td>
+            <button class="btn-sm btn-toggle ${u.yapiYetkisi ? 'on' : ''}" onclick="yetkiDegistir('${u.id}')">
+              ${u.yapiYetkisi ? 'Yetkiyi Al' : 'Yetki Ver'}
+            </button>
+            ${u.kullaniciAdi !== aktifKullanici.kullaniciAdi
+              ? `<button class="btn-sm" onclick="kullaniciSil('${u.id}')">Sil</button>`
+              : '<small style="color:#64748b;">(Aktif)</small>'}
+          </td>
+        </tr>
+      `).join("");
+
+      ekran.innerHTML = `
+        <div class="card">
+          <h1>🔐 Kullanıcı Yetkilendirme (Ana Blok)</h1>
+          <p style="color:#94a3b8; font-size:14px;">Buradan siteye giriş yapabilecek kullanıcıları yönetebilir ve <b>Ana Blok (Yapılandırma Ekranı & Yetkilendirme)</b> erişimini açıp kapatabilirsin.</p>
+
+          <label>Yeni Kullanıcı Adı</label>
+          <input id="yeniKullaniciAdi" placeholder="Örn: ahmet" />
+          <label>Şifre</label>
+          <input id="yeniKullaniciSifre" type="password" placeholder="En az 4 karakter" />
+          <div class="checkbox-row">
+            <input type="checkbox" id="yeniYapiYetkisi" />
+            <label for="yeniYapiYetkisi">Ana Blok / Site Yapılandırma Yetkisi ver (Sekme ve kullanıcı yönetebilsin)</label>
+          </div>
+          <button class="btn" onclick="kullaniciEkle()">Kullanıcıyı Buluta Ekle</button>
+        </div>
+
+        <div class="card">
+          <h3>👥 Kayıtlı Kullanıcılar</h3>
+          <table>
+            <tr><th>Kullanıcı Adı</th><th>Ana Blok Yetkisi</th><th style="width:160px;">İşlem</th></tr>
+            ${satirlar}
+          </table>
+        </div>
+      `;
+    }
+
+    async function kullaniciEkle() {
+      const ad = document.getElementById("yeniKullaniciAdi").value.trim();
+      const sifre = document.getElementById("yeniKullaniciSifre").value;
+      const yetki = document.getElementById("yeniYapiYetkisi").checked;
+
+      if (!ad || !sifre) return alert("Kullanıcı adı ve şifre zorunludur!");
+      if (sistem.kullanicilar.some(u => u.kullaniciAdi === ad)) {
+        return alert("Bu kullanıcı adı zaten mevcut!");
+      }
+
+      sistem.kullanicilar.push({ id: "u_" + Date.now(), kullaniciAdi: ad, sifre, yapiYetkisi: yetki });
+      await kaydetVeCiz();
+    }
+
+    async function yetkiDegistir(id) {
+      const u = sistem.kullanicilar.find(x => x.id === id);
+      if (!u) return;
+      if (u.id === aktifKullanici.id && u.yapiYetkisi) {
+        return alert("Kendi yapılandırma yetkini kaldıramazsın!");
+      }
+      u.yapiYetkisi = !u.yapiYetkisi;
+      await kaydetVeCiz();
+    }
+
+    async function kullaniciSil(id) {
+      if (confirm("Bu kullanıcıyı silmek istediğine emin misin?")) {
+        sistem.kullanicilar = sistem.kullanicilar.filter(x => x.id !== id);
+        await kaydetVeCiz();
+      }
+    }
+
     function yapilandirmaCiz() {
       const ekran = document.getElementById("anaEkran");
 
-      // Mevcut sekmeleri ve alanları tek tek silme listesi
       let yapiListesiHtml = "";
       if (sistem.sekmeler.length === 0) {
         yapiListesiHtml = `<p style="color:#64748b; font-size:13px;">Henüz sekme eklenmedi.</p>`;
@@ -279,7 +590,6 @@
       await kaydetVeCiz();
     }
 
-    // --- TEKİL SİLME FONKSİYONLARI ---
     async function sekmeSil(sekmeId) {
       const sekme = sistem.sekmeler.find(s => s.id === sekmeId);
       if (!sekme) return;
@@ -311,7 +621,7 @@
 
     function sekmeSayfasiCiz(id) {
       const sekme = sistem.sekmeler.find(s => s.id === id);
-      if (!sekme) return sayfaAc("yapilandirma");
+      if (!sekme) return sayfaAc(aktifKullanici.yapiYetkisi ? "yapilandirma" : "yetki_yok");
       const ekran = document.getElementById("anaEkran");
 
       let blokHtml = sekme.bloklar.map(blok => {

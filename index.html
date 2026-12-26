@@ -52,7 +52,7 @@
 
     /* --- 2. ŞİFRELEME / OTURUM AÇMA EKRANI --- */
     .full-screen { display: flex; align-items: center; justify-content: center; height: 100vh; width: 100vw; padding: 20px; }
-    .auth-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 36px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    .auth-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 36px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
     .auth-card h1 { margin: 0 0 10px 0; color: #38bdf8; font-size: 26px; }
     .auth-card p { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
     .auth-card label { text-align: left; }
@@ -63,7 +63,7 @@
     .sidebar { width: 260px; background: #1e293b; border-right: 1px solid #334155; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; }
     .sidebar h2 { font-size: 18px; color: #38bdf8; margin: 0 0 4px 0; }
     .durum { font-size: 12px; color: #10b981; margin-bottom: 6px; display: block; }
-    .aktif-kullanici { font-size: 12px; color: #cbd5e1; background: #0f172a; padding: 6px 8px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #334155; }
+    .aktif-kullanici { font-size: 12px; color: #cbd5e1; background: #0f172a; padding: 8px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #334155; line-height: 1.5; }
     .menu-btn { width: 100%; text-align: left; padding: 10px; margin-bottom: 6px; background: #334155; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .menu-btn:hover, .menu-btn.active { background: #0284c7; }
     .sub-btn { width: 90%; margin-left: 10%; font-size: 13px; background: #0f172a; }
@@ -71,7 +71,8 @@
     .logout-btn:hover { background: #ef4444; }
 
     .main { flex: 1; padding: 24px; overflow-y: auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; max-width: 840px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; max-width: 900px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     label { display: block; margin-top: 12px; font-size: 13px; color: #94a3b8; }
     input, select { width: 100%; padding: 10px; margin-top: 4px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; }
     .checkbox-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid #334155; }
@@ -88,7 +89,7 @@
     .badge-ok { background: #10b981; }
     .badge-no { background: #64748b; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { border: 1px solid #334155; padding: 8px; text-align: left; font-size: 14px; }
+    th, td { border: 1px solid #334155; padding: 8px; text-align: left; font-size: 13px; }
     th { background: #0f172a; color: #38bdf8; }
     .yapi-satir { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; margin-top: 6px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; font-size: 13px; }
     .yapi-alt { margin-left: 20px; }
@@ -190,11 +191,17 @@
   <div id="sifreSayfasi" class="full-screen" style="display:none;">
     <div class="auth-card">
       <h1>🔒 Güvenli Giriş</h1>
-      <p>Lütfen kullanıcı adı ve şifrenizi girin.</p>
-      <label>Kullanıcı Adı</label>
-      <input id="loginUser" placeholder="Örn: admin" onkeydown="if(event.key==='Enter') girisYap()" />
+      <p>Firma ve kullanıcı bilgilerinizi girerek oturum açın.</p>
+
+      <label>Firma</label>
+      <input id="loginFirma" placeholder="Örn: BBK" onkeydown="if(event.key==='Enter') girisYap()" />
+
+      <label>Kullanıcı Sicil No / Adı / TC Kimlik No</label>
+      <input id="loginUser" placeholder="Örn: admin, 0001 veya 11 haneli TC" onkeydown="if(event.key==='Enter') girisYap()" />
+
       <label>Şifre</label>
       <input id="loginPass" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter') girisYap()" />
+
       <div class="auth-err" id="loginHata"></div>
       <button class="btn btn-primary" onclick="girisYap()">Oturum Aç</button>
       <button class="btn" style="background:transparent; color:#94a3b8; width:100%; margin-top:8px;" onclick="ekranGoster('giris')">← Ana Sayfaya Dön</button>
@@ -248,9 +255,18 @@
       sistem = data.veri || { sekmeler: [] };
       if (!sistem.kullanicilar || sistem.kullanicilar.length === 0) {
         sistem.kullanicilar = [
-          { id: "u_admin", kullaniciAdi: "admin", sifre: "1234", yapiYetkisi: true }
+          { id: "u_admin", firma: "BBK", kullaniciAdi: "admin", sicilNo: "0001", tcNo: "", sifre: "1234", yapiYetkisi: true }
         ];
         await bulutaYaz();
+      } else {
+        // Eski kayıtlarda firma alanı yoksa varsayılan olarak BBK ata
+        let guncellendi = false;
+        sistem.kullanicilar.forEach(u => {
+          if (!u.firma) { u.firma = "BBK"; guncellendi = true; }
+          if (u.sicilNo === undefined) { u.sicilNo = ""; guncellendi = true; }
+          if (u.tcNo === undefined) { u.tcNo = ""; guncellendi = true; }
+        });
+        if (guncellendi) await bulutaYaz();
       }
 
       girisDurum.style.color = "#10b981";
@@ -282,16 +298,27 @@
     }
 
     function girisYap() {
-      const user = document.getElementById("loginUser").value.trim();
+      const firma = document.getElementById("loginFirma").value.trim().toLowerCase();
+      const kimlik = document.getElementById("loginUser").value.trim().toLowerCase();
       const pass = document.getElementById("loginPass").value;
       const hata = document.getElementById("loginHata");
 
-      const bulunan = (sistem.kullanicilar || []).find(
-        u => u.kullaniciAdi === user && u.sifre === pass
-      );
+      if (!firma || !kimlik || !pass) {
+        hata.innerText = "Lütfen firma, kullanıcı bilgisi ve şifreyi doldurun!";
+        return;
+      }
+
+      const bulunan = (sistem.kullanicilar || []).find(u => {
+        const firmaEslesme = (u.firma || "BBK").toLowerCase() === firma;
+        const kimlikEslesme =
+          (u.kullaniciAdi || "").toLowerCase() === kimlik ||
+          (u.sicilNo || "").toLowerCase() === kimlik ||
+          (u.tcNo || "").toLowerCase() === kimlik;
+        return firmaEslesme && kimlikEslesme && u.sifre === pass;
+      });
 
       if (!bulunan) {
-        hata.innerText = "Kullanıcı adı veya şifre hatalı!";
+        hata.innerText = "Firma, kullanıcı bilgisi (Sicil/Ad/TC) veya şifre hatalı!";
         return;
       }
 
@@ -316,7 +343,7 @@
 
     function ekraniCiz() {
       document.getElementById("aktifKullaniciBilgi").innerHTML =
-        `👤 <b>${aktifKullanici.kullaniciAdi}</b> • ${aktifKullanici.yapiYetkisi ? '<span style="color:#10b981;">Yapı Yöneticisi</span>' : '<span style="color:#94a3b8;">Standart Kullanıcı</span>'}`;
+        `🏢 <b>${aktifKullanici.firma || 'BBK'}</b><br>👤 <b>${aktifKullanici.kullaniciAdi}</b> • ${aktifKullanici.yapiYetkisi ? '<span style="color:#10b981;">Yapı Yöneticisi</span>' : '<span style="color:#94a3b8;">Standart Kullanıcı</span>'}`;
 
       const yoneticiMenu = document.getElementById("yoneticiMenu");
       if (aktifKullanici.yapiYetkisi) {
@@ -369,13 +396,16 @@
       const ekran = document.getElementById("anaEkran");
       const satirlar = (sistem.kullanicilar || []).map(u => `
         <tr>
+          <td>${u.firma || 'BBK'}</td>
           <td><b>${u.kullaniciAdi}</b></td>
-          <td>${u.yapiYetkisi ? '<span class="badge badge-ok">Ana Blok Yetkisi Var</span>' : '<span class="badge badge-no">Sadece Kullanıcı</span>'}</td>
+          <td>${u.sicilNo || '-'}</td>
+          <td>${u.tcNo || '-'}</td>
+          <td>${u.yapiYetkisi ? '<span class="badge badge-ok">Ana Blok Yetkisi</span>' : '<span class="badge badge-no">Sadece Kullanıcı</span>'}</td>
           <td>
             <button class="btn-sm btn-toggle ${u.yapiYetkisi ? 'on' : ''}" onclick="yetkiDegistir('${u.id}')">
               ${u.yapiYetkisi ? 'Yetkiyi Al' : 'Yetki Ver'}
             </button>
-            ${u.kullaniciAdi !== aktifKullanici.kullaniciAdi
+            ${u.id !== aktifKullanici.id
               ? `<button class="btn-sm" onclick="kullaniciSil('${u.id}')">Sil</button>`
               : '<small style="color:#64748b;">(Aktif)</small>'}
           </td>
@@ -385,12 +415,31 @@
       ekran.innerHTML = `
         <div class="card">
           <h1>🔐 Kullanıcı Yetkilendirme (Ana Blok)</h1>
-          <p style="color:#94a3b8; font-size:14px;">Buradan siteye giriş yapabilecek kullanıcıları yönetebilir ve <b>Ana Blok (Yapılandırma Ekranı & Yetkilendirme)</b> erişimini açıp kapatabilirsin.</p>
+          <p style="color:#94a3b8; font-size:14px;">Kullanıcılar giriş ekranında <b>Firma</b> ile birlikte <b>Kullanıcı Adı, Sicil No veya TC Kimlik No</b> kullanarak oturum açabilir.</p>
 
-          <label>Yeni Kullanıcı Adı</label>
-          <input id="yeniKullaniciAdi" placeholder="Örn: ahmet" />
-          <label>Şifre</label>
-          <input id="yeniKullaniciSifre" type="password" placeholder="En az 4 karakter" />
+          <div class="form-grid">
+            <div>
+              <label>Firma *</label>
+              <input id="yeniFirma" placeholder="Örn: BBK" value="${aktifKullanici.firma || 'BBK'}" />
+            </div>
+            <div>
+              <label>Kullanıcı Adı *</label>
+              <input id="yeniKullaniciAdi" placeholder="Örn: ahmet" />
+            </div>
+            <div>
+              <label>Sicil No</label>
+              <input id="yeniSicilNo" placeholder="Örn: 1024" />
+            </div>
+            <div>
+              <label>TC Kimlik No</label>
+              <input id="yeniTcNo" placeholder="11 haneli TC" maxlength="11" />
+            </div>
+            <div>
+              <label>Şifre *</label>
+              <input id="yeniKullaniciSifre" type="password" placeholder="En az 4 karakter" />
+            </div>
+          </div>
+
           <div class="checkbox-row">
             <input type="checkbox" id="yeniYapiYetkisi" />
             <label for="yeniYapiYetkisi">Ana Blok / Site Yapılandırma Yetkisi ver (Sekme ve kullanıcı yönetebilsin)</label>
@@ -401,7 +450,7 @@
         <div class="card">
           <h3>👥 Kayıtlı Kullanıcılar</h3>
           <table>
-            <tr><th>Kullanıcı Adı</th><th>Ana Blok Yetkisi</th><th style="width:160px;">İşlem</th></tr>
+            <tr><th>Firma</th><th>Kullanıcı Adı</th><th>Sicil No</th><th>TC Kimlik No</th><th>Ana Blok Yetkisi</th><th style="width:160px;">İşlem</th></tr>
             ${satirlar}
           </table>
         </div>
@@ -409,16 +458,19 @@
     }
 
     async function kullaniciEkle() {
+      const firma = document.getElementById("yeniFirma").value.trim();
       const ad = document.getElementById("yeniKullaniciAdi").value.trim();
+      const sicilNo = document.getElementById("yeniSicilNo").value.trim();
+      const tcNo = document.getElementById("yeniTcNo").value.trim();
       const sifre = document.getElementById("yeniKullaniciSifre").value;
       const yetki = document.getElementById("yeniYapiYetkisi").checked;
 
-      if (!ad || !sifre) return alert("Kullanıcı adı ve şifre zorunludur!");
-      if (sistem.kullanicilar.some(u => u.kullaniciAdi === ad)) {
-        return alert("Bu kullanıcı adı zaten mevcut!");
+      if (!firma || !ad || !sifre) return alert("Firma, Kullanıcı Adı ve Şifre zorunludur!");
+      if (sistem.kullanicilar.some(u => (u.firma || '').toLowerCase() === firma.toLowerCase() && u.kullaniciAdi.toLowerCase() === ad.toLowerCase())) {
+        return alert("Bu firmada aynı kullanıcı adı zaten mevcut!");
       }
 
-      sistem.kullanicilar.push({ id: "u_" + Date.now(), kullaniciAdi: ad, sifre, yapiYetkisi: yetki });
+      sistem.kullanicilar.push({ id: "u_" + Date.now(), firma, kullaniciAdi: ad, sicilNo, tcNo, sifre, yapiYetkisi: yetki });
       await kaydetVeCiz();
     }
 

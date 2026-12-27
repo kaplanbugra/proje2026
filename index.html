@@ -729,6 +729,7 @@
           </select>
           <div id="dinamikForm"></div>
           <button class="btn" onclick="elemanEkle()">Buluta Ekle</button>
+          <button class="btn" style="background:#7c3aed; margin-left:8px;" onclick="varsayilanMenuyuYukle()">📦 30 Başlığı Tek Tıkla Yükle</button>
         </div>
         <div class="card">
           <h3>📋 Mevcut Yapı (Oluştur • Düzenle • Sil)</h3>
@@ -945,7 +946,76 @@
       sekme.kayitlar.push(yeniKayit);
       await kaydetVeCiz();
     }
+// --- TEK SEFERLİK 30 BAŞLIKLI TAM ERP MENÜ YÜKLEYİCİ (SEED) ---
+    async function varsayilanMenuyuYukle() {
+      if (sistem.sekmeler && sistem.sekmeler.some(s => s.id.startsWith("seed30_"))) {
+        return alert("30 başlıklı ERP menüsü zaten veritabanına eklenmiş!");
+      }
+      if (!confirm("30 başlıklı tam ERP menüsü Ortak (ALL) şablon olarak buluta eklensin mi?")) return;
 
+      const ekle = (id, ad, ustSekmeId = null, bloklar = [{ ad: "Genel Bilgiler", gridCols: 12, gridRows: 0, alanlar: [] }]) => {
+        sistem.sekmeler.push({ id, firma: ALL_ID, ad, ustSekmeId, bloklar, kayitlar: [] });
+      };
+
+      // 1-4: GENEL & SİSTEM TANIMLARI
+      ekle("seed30_01", "Genel Tanımlar");
+      ekle("seed30_02", "Firma & Şube Bilgileri", "seed30_01");
+      ekle("seed30_03", "Departman & Pozisyonlar", "seed30_01");
+      ekle("seed30_04", "Birim & Para Birimi", "seed30_01");
+
+      // 5-10: ÜRETİM (MES / ERP)
+      ekle("seed30_05", "Üretim");
+      ekle("seed30_06", "Ürün Kartı", "seed30_05", [
+        {
+          ad: "Temel Ürün Bilgileri",
+          gridCols: 12,
+          gridRows: 0,
+          alanlar: [
+            { ad: "Ürün Kodu", tip: "text", colSpan: 3, rowSpan: 1 },
+            { ad: "Ürün Adı", tip: "text", colSpan: 6, rowSpan: 1 },
+            { ad: "Birim", tip: "text", colSpan: 3, rowSpan: 1 },
+            { ad: "Açıklama", tip: "text", colSpan: 12, rowSpan: 2 }
+          ]
+        }
+      ]);
+      ekle("seed30_07", "Ürün Reçeteleri (BOM)", "seed30_05");
+      ekle("seed30_08", "İş Emirleri", "seed30_05");
+      ekle("seed30_09", "Üretim Girişi", "seed30_05");
+      ekle("seed30_10", "Makine & Hat Tanımları", "seed30_05");
+
+      // 11-15: STOK & DEPO
+      ekle("seed30_11", "Stok & Depo");
+      ekle("seed30_12", "Depo Tanımları", "seed30_11");
+      ekle("seed30_13", "Stok Hareketleri", "seed30_11");
+      ekle("seed30_14", "Sayım & Düzeltme", "seed30_11");
+      ekle("seed30_15", "Sevkiyat & İrsaliye", "seed30_11");
+
+      // 16-20: SATIŞ & SATINALMA
+      ekle("seed30_16", "Satış & Satınalma");
+      ekle("seed30_17", "Müşteri & Tedarikçi Kartları", "seed30_16");
+      ekle("seed30_18", "Teklif Yönetimi", "seed30_16");
+      ekle("seed30_19", "Siparişler", "seed30_16");
+      ekle("seed30_20", "Satınalma Talepleri", "seed30_16");
+
+      // 21-24: FİNANS & MUHASEBE
+      ekle("seed30_21", "Finans & Muhasebe");
+      ekle("seed30_22", "Kasa & Banka Hesapları", "seed30_21");
+      ekle("seed30_23", "Gelir / Gider Fişleri", "seed30_21");
+      ekle("seed30_24", "Fatura Yönetimi", "seed30_21");
+
+      // 25-27: İNSAN KAYNAKLARI
+      ekle("seed30_25", "İnsan Kaynakları");
+      ekle("seed30_26", "Personel Kartları", "seed30_25");
+      ekle("seed30_27", "Vardiya & İzin Takibi", "seed30_25");
+
+      // 28-30: KALİTE, BAKIM & RAPORLAR
+      ekle("seed30_28", "Kalite & Bakım");
+      ekle("seed30_29", "Kalite Kontrol Formları", "seed30_28");
+      ekle("seed30_30", "Arıza & Bakım Kayıtları", "seed30_28");
+
+      await kaydetVeCiz();
+      alert("✅ 30 başlıklı tam ERP menüsü buluta (ALL) eklendi!");
+    }
     buluttanYukle();
   </script>
 </body>

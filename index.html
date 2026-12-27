@@ -192,11 +192,12 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const MASTER_ID = "0000000";
-    const ALL_ID = "ALL"; // Tüm Firmalar İçin Ortak Şablon
+    const ALL_ID = "ALL";
     let sistem = { firmalar: [], sekmeler: [], kullanicilar: [], gorunumMatrisi: {} };
     let aktifKullanici = null;
     let aktifSayfa = "firma_yonetimi";
     let duzenlemeModu = null;
+    let acikAnaSekmeler = {};
 
     function ekranGoster(ad) {
       document.getElementById("girisSayfasi").style.display = ad === "giris" ? "block" : "none";
@@ -221,8 +222,6 @@
       return f ? f.ad : firmaId;
     }
 
-    // Bir ortak (ALL) sekmenin ilgili firmaya açık olup olmadığını kontrol et
-    // Varsayılan: Eğer matriste hiç ayarlanmadıysa TRUE (herkese açık)
     function sekmeFirmadaAcikMi(sekmeId, firmaId) {
       if (!sistem.gorunumMatrisi) return true;
       const sekmeAyar = sistem.gorunumMatrisi[sekmeId];
@@ -310,7 +309,6 @@
 
     function getAktifFirmaBilgisi() { return sistem.firmalar.find(f => f.kod === aktifKullanici.firma); }
 
-    // Kullanıcının görebileceği sekmeler (Kendi firmasına özel + Matriste açık olan ALL sekmeleri)
     function getAktifFirmaSekmeleri() {
       if (aktifKullanici.rol === "super_admin") return sistem.sekmeler;
       return sistem.sekmeler.filter(s => {
@@ -320,7 +318,6 @@
       });
     }
 
-    // Firma Admini sadece kendi firmasına özel açtığı sekmeleri düzenleyebilir (ALL şablonlarını bozamaz)
     function getDuzenlenebilirSekmeler() {
       if (aktifKullanici.rol === "super_admin") return sistem.sekmeler;
       return sistem.sekmeler.filter(s => s.firma === aktifKullanici.firma);
@@ -362,33 +359,50 @@
       } else sekmeSayfasiCiz(aktifSayfa);
     }
 
+    function anaSekmeToggle(sekmeId) {
+      acikAnaSekmeler[sekmeId] = !acikAnaSekmeler[sekmeId];
+      menuCiz();
+    }
+
     function menuCiz() {
       const menu = document.getElementById("dinamikMenu");
       menu.innerHTML = "";
       const sekmeler = getAktifFirmaSekmeleri();
+
       sekmeler.filter(s => !s.ustSekmeId).forEach(sekme => {
+        const altlar = sekmeler.filter(s => s.ustSekmeId === sekme.id);
+        const altAcikMi = altlar.some(a => a.id === aktifSayfa);
+        if (altAcikMi) acikAnaSekmeler[sekme.id] = true;
+        const acik = !!acikAnaSekmeler[sekme.id];
+
         const btn = document.createElement("button");
         btn.className = "menu-btn" + (aktifSayfa === sekme.id ? " active" : "");
-        const firmaTag = aktifKullanici.rol === "super_admin"
-          ? (sekme.firma === ALL_ID ? "[ORTAK] " : `[${firmaAdiBul(sekme.firma)}] `)
+        const firmaTag = (aktifKullanici.rol === "super_admin" && sekme.firma !== ALL_ID)
+          ? `[${firmaAdiBul(sekme.firma)}] `
           : "";
-        btn.innerText = "📁 " + firmaTag + sekme.ad;
-        btn.onclick = () => sayfaAc(sekme.id);
+        const okIkon = altlar.length > 0 ? (acik ? "▾ " : "▸ ") : "";
+        btn.innerText = okIkon + "📁 " + firmaTag + sekme.ad;
+        btn.onclick = () => {
+          if (altlar.length > 0) anaSekmeToggle(sekme.id);
+          else sayfaAc(sekme.id);
+        };
         menu.appendChild(btn);
 
-        sekmeler.filter(s => s.ustSekmeId === sekme.id).forEach(alt => {
-          const altBtn = document.createElement("button");
-          altBtn.className = "menu-btn sub-btn" + (aktifSayfa === alt.id ? " active" : "");
-          altBtn.innerText = "↳ " + alt.ad;
-          altBtn.onclick = () => sayfaAc(alt.id);
-          menu.appendChild(altBtn);
-        });
+        if (acik && altlar.length > 0) {
+          altlar.forEach(alt => {
+            const altBtn = document.createElement("button");
+            altBtn.className = "menu-btn sub-btn" + (aktifSayfa === alt.id ? " active" : "");
+            altBtn.innerText = "↳ " + alt.ad;
+            altBtn.onclick = () => sayfaAc(alt.id);
+            menu.appendChild(altBtn);
+          });
+        }
       });
     }
 
     function sayfaAc(id) { aktifSayfa = id; duzenlemeModu = null; ekraniCiz(); }
 
-    // --- 0. YENİ: GÖRÜNÜM YETKİLENDİRME MATRİSİ (SADECE SÜPER ADMİN) ---
+    // --- 0. GÖRÜNÜM YETKİLENDİRME MATRİSİ ---
     function gorunumMatrisiCiz() {
       const ekran = document.getElementById("anaEkran");
       const ortakSekmeler = sistem.sekmeler.filter(s => s.firma === ALL_ID);
@@ -396,7 +410,7 @@
 
       let icerikHtml = "";
       if (ortakSekmeler.length === 0) {
-        icerikHtml = `<p style="color:#94a3b8; font-size:13px;">Henüz <b>🌐 ALL - Tüm Firmalar (Ortak Şablon)</b> olarak oluşturulmuş bir sekme yok. <b>Yapılandırma Ekranı</b>'ndan oluşturabilirsin.</p>`;
+        icerikHtml = `<p style="color:#94a3b8; font-size:13px;">Henüz ortak şablon olarak oluşturulmuş bir sekme yok. <b>Yapılandırma Ekranı</b>'ndan oluşturabilirsin.</p>`;
       } else if (firmalar.length === 0) {
         icerikHtml = `<p style="color:#94a3b8; font-size:13px;">Henüz müşteri firma eklenmedi. <b>Firma Yönetimi</b>'nden firma eklediğinde sütunlar burada otomatik oluşur.</p>`;
       } else {
@@ -409,14 +423,13 @@
           }).join("");
           return `<tr><td><span class="badge badge-all">ORTAK</span> <b>${ustAd}${s.ad}</b></td>${hucreler}</tr>`;
         }).join("");
-
         icerikHtml = `<table class="matris-table"><tr>${basliklar}</tr>${satirlar}</table>`;
       }
 
       ekran.innerHTML = `
         <div class="card">
           <h1>📊 Görünüm Yetkilendirme Matrisi</h1>
-          <p style="color:#94a3b8; font-size:13px;">Ortak (<b>ALL</b>) şablonların hangi firmalarda görüneceğini buradan tek tıkla açıp kapatabilirsin. Her firmanın girdiği <b>veriler</b> birbirinden tamamen izoledir.</p>
+          <p style="color:#94a3b8; font-size:13px;">Ortak şablonların hangi firmalarda görüneceğini buradan tek tıkla açıp kapatabilirsin. Her firmanın girdiği <b>veriler</b> birbirinden tamamen izoledir.</p>
           ${icerikHtml}
         </div>`;
     }
@@ -918,7 +931,6 @@
       }).join("");
 
       const tumAlanlar = sekme.bloklar.flatMap(b => b.alanlar.map(a => a.ad));
-      // Ortak (ALL) sekmede sadece kendi firmasının kayıtlarını göster (MASTER tümünü görür)
       const gorunenKayitlar = (sekme.kayitlar || [])
         .map((k, idx) => ({ k, idx }))
         .filter(({ k }) => aktifKullanici.rol === "super_admin" || !k._firmaId || k._firmaId === aktifKullanici.firma);
@@ -946,26 +958,38 @@
       sekme.kayitlar.push(yeniKayit);
       await kaydetVeCiz();
     }
-// --- TEK SEFERLİK 30 BAŞLIKLI TAM ERP MENÜ YÜKLEYİCİ (SEED) ---
+
+    // --- 30 ANA MODÜL + TÜM ALT SEKMELER (TAM KAPSAMLI ERP V3) ---
     async function varsayilanMenuyuYukle() {
-      if (sistem.sekmeler && sistem.sekmeler.some(s => s.id.startsWith("seed30_"))) {
-        return alert("30 başlıklı ERP menüsü zaten veritabanına eklenmiş!");
-      }
-      if (!confirm("30 başlıklı tam ERP menüsü Ortak (ALL) şablon olarak buluta eklensin mi?")) return;
+      if (!confirm("Mevcut varsayılan (seed) menüler temizlenip 30 ANA MODÜL ve tüm alt sekmeleri Ortak (ALL) şablon olarak yüklensin mi?")) return;
+
+      // Eski seed kayıtlarını temizle (elle eklediğin özel sekmelere dokunmaz)
+      sistem.sekmeler = (sistem.sekmeler || []).filter(s => !s.id.startsWith("seed"));
 
       const ekle = (id, ad, ustSekmeId = null, bloklar = [{ ad: "Genel Bilgiler", gridCols: 12, gridRows: 0, alanlar: [] }]) => {
         sistem.sekmeler.push({ id, firma: ALL_ID, ad, ustSekmeId, bloklar, kayitlar: [] });
       };
 
-      // 1-4: GENEL & SİSTEM TANIMLARI
-      ekle("seed30_01", "Genel Tanımlar");
-      ekle("seed30_02", "Firma & Şube Bilgileri", "seed30_01");
-      ekle("seed30_03", "Departman & Pozisyonlar", "seed30_01");
-      ekle("seed30_04", "Birim & Para Birimi", "seed30_01");
+      // 1. Genel Tanımlar & Sistem
+      ekle("seed_v3_01", "Genel Tanımlar & Sistem");
+      ekle("seed_v3_01_a", "Birim Tanımları", "seed_v3_01");
+      ekle("seed_v3_01_b", "Para Birimi & Kur", "seed_v3_01");
+      ekle("seed_v3_01_c", "Vergi & KDV Oranları", "seed_v3_01");
 
-      // 5-10: ÜRETİM (MES / ERP)
-      ekle("seed30_05", "Üretim");
-      ekle("seed30_06", "Ürün Kartı", "seed30_05", [
+      // 2. Firma & Şube Yönetimi
+      ekle("seed_v3_02", "Firma & Şube Yönetimi");
+      ekle("seed_v3_02_a", "Şirket Bilgileri", "seed_v3_02");
+      ekle("seed_v3_02_b", "Şube / Tesis Tanımları", "seed_v3_02");
+      ekle("seed_v3_02_c", "Departmanlar", "seed_v3_02");
+
+      // 3. Kullanıcı & Yetki Yönetimi
+      ekle("seed_v3_03", "Kullanıcı & Yetki Yönetimi");
+      ekle("seed_v3_03_a", "Rol Tanımları", "seed_v3_03");
+      ekle("seed_v3_03_b", "Oturum Logları", "seed_v3_03");
+
+      // 4. Ürün / Stok Kartları
+      ekle("seed_v3_04", "Ürün / Stok Kartları");
+      ekle("seed_v3_04_a", "Ürün Kartı", "seed_v3_04", [
         {
           ad: "Temel Ürün Bilgileri",
           gridCols: 12,
@@ -978,44 +1002,163 @@
           ]
         }
       ]);
-      ekle("seed30_07", "Ürün Reçeteleri (BOM)", "seed30_05");
-      ekle("seed30_08", "İş Emirleri", "seed30_05");
-      ekle("seed30_09", "Üretim Girişi", "seed30_05");
-      ekle("seed30_10", "Makine & Hat Tanımları", "seed30_05");
+      ekle("seed_v3_04_b", "Ürün Grupları / Kategoriler", "seed_v3_04");
+      ekle("seed_v3_04_c", "Barkod & Lot Tanımları", "seed_v3_04");
 
-      // 11-15: STOK & DEPO
-      ekle("seed30_11", "Stok & Depo");
-      ekle("seed30_12", "Depo Tanımları", "seed30_11");
-      ekle("seed30_13", "Stok Hareketleri", "seed30_11");
-      ekle("seed30_14", "Sayım & Düzeltme", "seed30_11");
-      ekle("seed30_15", "Sevkiyat & İrsaliye", "seed30_11");
+      // 5. Ürün Reçeteleri (BOM)
+      ekle("seed_v3_05", "Ürün Reçeteleri (BOM)");
+      ekle("seed_v3_05_a", "Reçete Listesi", "seed_v3_05");
+      ekle("seed_v3_05_b", "Operasyon & Rota Tanımları", "seed_v3_05");
+      ekle("seed_v3_05_c", "Alternatif Reçeteler", "seed_v3_05");
 
-      // 16-20: SATIŞ & SATINALMA
-      ekle("seed30_16", "Satış & Satınalma");
-      ekle("seed30_17", "Müşteri & Tedarikçi Kartları", "seed30_16");
-      ekle("seed30_18", "Teklif Yönetimi", "seed30_16");
-      ekle("seed30_19", "Siparişler", "seed30_16");
-      ekle("seed30_20", "Satınalma Talepleri", "seed30_16");
+      // 6. Üretim Planlama (MRP)
+      ekle("seed_v3_06", "Üretim Planlama (MRP)");
+      ekle("seed_v3_06_a", "Haftalık / Aylık Plan", "seed_v3_06");
+      ekle("seed_v3_06_b", "Kapasite Planlama", "seed_v3_06");
+      ekle("seed_v3_06_c", "Malzeme İhtiyaç Listesi", "seed_v3_06");
 
-      // 21-24: FİNANS & MUHASEBE
-      ekle("seed30_21", "Finans & Muhasebe");
-      ekle("seed30_22", "Kasa & Banka Hesapları", "seed30_21");
-      ekle("seed30_23", "Gelir / Gider Fişleri", "seed30_21");
-      ekle("seed30_24", "Fatura Yönetimi", "seed30_21");
+      // 7. İş Emirleri
+      ekle("seed_v3_07", "İş Emirleri");
+      ekle("seed_v3_07_a", "Açık İş Emirleri", "seed_v3_07");
+      ekle("seed_v3_07_b", "Yeni İş Emri Aç", "seed_v3_07");
+      ekle("seed_v3_07_c", "Kapanan İş Emirleri", "seed_v3_07");
 
-      // 25-27: İNSAN KAYNAKLARI
-      ekle("seed30_25", "İnsan Kaynakları");
-      ekle("seed30_26", "Personel Kartları", "seed30_25");
-      ekle("seed30_27", "Vardiya & İzin Takibi", "seed30_25");
+      // 8. Üretim Girişi & Takip
+      ekle("seed_v3_08", "Üretim Girişi & Takip");
+      ekle("seed_v3_08_a", "Günlük Üretim Girişi", "seed_v3_08");
+      ekle("seed_v3_08_b", "Fire & Hurda Kayıtları", "seed_v3_08");
+      ekle("seed_v3_08_c", "Duruş Nedenleri & Kayıtları", "seed_v3_08");
 
-      // 28-30: KALİTE, BAKIM & RAPORLAR
-      ekle("seed30_28", "Kalite & Bakım");
-      ekle("seed30_29", "Kalite Kontrol Formları", "seed30_28");
-      ekle("seed30_30", "Arıza & Bakım Kayıtları", "seed30_28");
+      // 9. Makine & Hat Yönetimi
+      ekle("seed_v3_09", "Makine & Hat Yönetimi");
+      ekle("seed_v3_09_a", "Makine Listesi", "seed_v3_09");
+      ekle("seed_v3_09_b", "Üretim Hatları", "seed_v3_09");
+      ekle("seed_v3_09_c", "Makine Parametre Logları", "seed_v3_09");
+
+      // 10. Kalıp & Aparat Takibi
+      ekle("seed_v3_10", "Kalıp & Aparat Takibi");
+      ekle("seed_v3_10_a", "Kalıp Kartları", "seed_v3_10");
+      ekle("seed_v3_10_b", "Baskı / Kullanım Sayacı", "seed_v3_10");
+      ekle("seed_v3_10_c", "Kalıp Bakım Geçmişi", "seed_v3_10");
+
+      // 11. Kalite Kontrol & Testler
+      ekle("seed_v3_11", "Kalite Kontrol & Testler");
+      ekle("seed_v3_11_a", "Giriş Kalite Kontrol", "seed_v3_11");
+      ekle("seed_v3_11_b", "Proses İçi Kontrol", "seed_v3_11");
+      ekle("seed_v3_11_c", "Final Kontrol & Uygunsuzluk", "seed_v3_11");
+
+      // 12. Arıza, Bakım & Onarım
+      ekle("seed_v3_12", "Arıza, Bakım & Onarım");
+      ekle("seed_v3_12_a", "Arıza Bildirimleri", "seed_v3_12");
+      ekle("seed_v3_12_b", "Periyodik Bakım Planı", "seed_v3_12");
+      ekle("seed_v3_12_c", "Yedek Parça Kullanımı", "seed_v3_12");
+
+      // 13. Depo & Lokasyon Yönetimi
+      ekle("seed_v3_13", "Depo & Lokasyon Yönetimi");
+      ekle("seed_v3_13_a", "Depo Tanımları", "seed_v3_13");
+      ekle("seed_v3_13_b", "Raf / Hücre Adresleri", "seed_v3_13");
+
+      // 14. Stok Hareketleri & Transfer
+      ekle("seed_v3_14", "Stok Hareketleri & Transfer");
+      ekle("seed_v3_14_a", "Depo Giriş / Çıkış", "seed_v3_14");
+      ekle("seed_v3_14_b", "Depolar Arası Transfer", "seed_v3_14");
+      ekle("seed_v3_14_c", "Kritik Stok Uyarıları", "seed_v3_14");
+
+      // 15. Sayım & Envanter
+      ekle("seed_v3_15", "Sayım & Envanter");
+      ekle("seed_v3_15_a", "Sayım Fişleri", "seed_v3_15");
+      ekle("seed_v3_15_b", "Sayım Farkı Düzeltme", "seed_v3_15");
+
+      // 16. Sevkiyat, Lojistik & İrsaliye
+      ekle("seed_v3_16", "Sevkiyat, Lojistik & İrsaliye");
+      ekle("seed_v3_16_a", "Sevkiyat Planı", "seed_v3_16");
+      ekle("seed_v3_16_b", "Satış İrsaliyeleri", "seed_v3_16");
+      ekle("seed_v3_16_c", "Alış İrsaliyeleri", "seed_v3_16");
+
+      // 17. Müşteri & Tedarikçi (Cari)
+      ekle("seed_v3_17", "Müşteri & Tedarikçi (Cari)");
+      ekle("seed_v3_17_a", "Müşteri Kartları", "seed_v3_17");
+      ekle("seed_v3_17_b", "Tedarikçi Kartları", "seed_v3_17");
+      ekle("seed_v3_17_c", "Cari Ekstre & Bakiye", "seed_v3_17");
+
+      // 18. Satış Teklifleri (CRM)
+      ekle("seed_v3_18", "Satış Teklifleri (CRM)");
+      ekle("seed_v3_18_a", "Teklif Listesi", "seed_v3_18");
+      ekle("seed_v3_18_b", "Yeni Teklif Hazırla", "seed_v3_18");
+      ekle("seed_v3_18_c", "Müşteri Görüşmeleri", "seed_v3_18");
+
+      // 19. Satış Siparişleri
+      ekle("seed_v3_19", "Satış Siparişleri");
+      ekle("seed_v3_19_a", "Alınan Siparişler", "seed_v3_19");
+      ekle("seed_v3_19_b", "Termin Takibi", "seed_v3_19");
+      ekle("seed_v3_19_c", "Onay Bekleyenler", "seed_v3_19");
+
+      // 20. Satınalma Talepleri
+      ekle("seed_v3_20", "Satınalma Talepleri");
+      ekle("seed_v3_20_a", "Talep Listesi", "seed_v3_20");
+      ekle("seed_v3_20_b", "Teklif Toplama", "seed_v3_20");
+
+      // 21. Satınalma Siparişleri
+      ekle("seed_v3_21", "Satınalma Siparişleri");
+      ekle("seed_v3_21_a", "Verilen Siparişler", "seed_v3_21");
+      ekle("seed_v3_21_b", "Tedarikçi Performansı", "seed_v3_21");
+
+      // 22. Fatura Yönetimi (Alış/Satış)
+      ekle("seed_v3_22", "Fatura Yönetimi (Alış/Satış)");
+      ekle("seed_v3_22_a", "Satış Faturaları", "seed_v3_22");
+      ekle("seed_v3_22_b", "Alış Faturaları", "seed_v3_22");
+      ekle("seed_v3_22_c", "İade Faturaları", "seed_v3_22");
+
+      // 23. Kasa & Banka Yönetimi
+      ekle("seed_v3_23", "Kasa & Banka Yönetimi");
+      ekle("seed_v3_23_a", "Kasa Hareketleri", "seed_v3_23");
+      ekle("seed_v3_23_b", "Banka Hesapları", "seed_v3_23");
+      ekle("seed_v3_23_c", "Havale / EFT Fişleri", "seed_v3_23");
+
+      // 24. Çek / Senet & Tahsilat
+      ekle("seed_v3_24", "Çek / Senet & Tahsilat");
+      ekle("seed_v3_24_a", "Alınan Çek / Senet", "seed_v3_24");
+      ekle("seed_v3_24_b", "Verilen Çek / Senet", "seed_v3_24");
+      ekle("seed_v3_24_c", "Vade Takibi", "seed_v3_24");
+
+      // 25. Genel Muhasebe & Fişler
+      ekle("seed_v3_25", "Genel Muhasebe & Fişler");
+      ekle("seed_v3_25_a", "Hesap Planı", "seed_v3_25");
+      ekle("seed_v3_25_b", "Mahsup / Tahsil / Tediye", "seed_v3_25");
+      ekle("seed_v3_25_c", "Mizan & Bilanço", "seed_v3_25");
+
+      // 26. Maliyet & Bütçe Analizi
+      ekle("seed_v3_26", "Maliyet & Bütçe Analizi");
+      ekle("seed_v3_26_a", "Ürün Maliyet Hesaplama", "seed_v3_26");
+      ekle("seed_v3_26_b", "Departman Bütçeleri", "seed_v3_26");
+
+      // 27. İnsan Kaynakları (Personel)
+      ekle("seed_v3_27", "İnsan Kaynakları (Personel)");
+      ekle("seed_v3_27_a", "Personel Kartları", "seed_v3_27");
+      ekle("seed_v3_27_b", "Eğitim & Belgeler", "seed_v3_27");
+      ekle("seed_v3_27_c", "İşe Alım / Çıkış", "seed_v3_27");
+
+      // 28. Vardiya, Puantaj & İzin
+      ekle("seed_v3_28", "Vardiya, Puantaj & İzin");
+      ekle("seed_v3_28_a", "Vardiya Planı", "seed_v3_28");
+      ekle("seed_v3_28_b", "Günlük Puantaj & Mesai", "seed_v3_28");
+      ekle("seed_v3_28_c", "İzin Talepleri", "seed_v3_28");
+
+      // 29. Doküman & Sözleşme Arşivi
+      ekle("seed_v3_29", "Doküman & Sözleşme Arşivi");
+      ekle("seed_v3_29_a", "Sözleşmeler", "seed_v3_29");
+      ekle("seed_v3_29_b", "Kalite Belgeleri & SOP", "seed_v3_29");
+
+      // 30. Raporlama & Analiz Paneli
+      ekle("seed_v3_30", "Raporlama & Analiz Paneli");
+      ekle("seed_v3_30_a", "Üretim & OEE Raporları", "seed_v3_30");
+      ekle("seed_v3_30_b", "Satış & Kârlılık Raporları", "seed_v3_30");
+      ekle("seed_v3_30_c", "Stok & Devir Hızı Raporları", "seed_v3_30");
 
       await kaydetVeCiz();
-      alert("✅ 30 başlıklı tam ERP menüsü buluta (ALL) eklendi!");
+      alert("✅ 30 Ana Modül ve tüm alt sekmeleri (toplam 81+ alt sayfa) yüklendi!");
     }
+
     buluttanYukle();
   </script>
 </body>

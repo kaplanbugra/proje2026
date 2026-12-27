@@ -73,12 +73,14 @@
     .menu-btn:hover, .menu-btn.active { background: #0284c7; }
     .menu-btn.master-btn { background: #4c1d95; }
     .menu-btn.master-btn:hover, .menu-btn.master-btn.active { background: #7c3aed; }
+    .menu-btn.matris-btn { background: #0f766e; }
+    .menu-btn.matris-btn:hover, .menu-btn.matris-btn.active { background: #0d9488; }
     .sub-btn { width: 90%; margin-left: 10%; font-size: 13px; background: #0f172a; }
     .logout-btn { margin-top: auto; background: #7f1d1d; }
     .logout-btn:hover { background: #ef4444; }
 
     .main { flex: 1; padding: 24px; overflow-y: auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; max-width: 1120px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; max-width: 1120px; overflow-x: auto; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label { display: block; margin-top: 8px; font-size: 12px; color: #94a3b8; }
     input, select { width: 100%; padding: 9px 10px; margin-top: 4px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 13px; }
@@ -100,9 +102,13 @@
     .badge-ok { background: #10b981; }
     .badge-no { background: #64748b; }
     .badge-master { background: #7c3aed; }
+    .badge-all { background: #0d9488; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     th, td { border: 1px solid #334155; padding: 8px; text-align: left; font-size: 13px; }
     th { background: #0f172a; color: #38bdf8; }
+    .matris-table th, .matris-table td { text-align: center; }
+    .matris-table th:first-child, .matris-table td:first-child { text-align: left; }
+    .matris-chk { width: 18px; height: 18px; cursor: pointer; accent-color: #10b981; margin: 0; }
     .yapi-satir { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; margin-top: 6px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; font-size: 13px; gap: 8px; }
     .yapi-blok { margin-left: 18px; border-left: 2px solid #38bdf8; }
     .yapi-alan { margin-left: 38px; }
@@ -124,7 +130,7 @@
     <section class="hero">
       <span class="hero-badge">☁️ Çoklu Firma Destekli No-Code ERP Motoru</span>
       <h1>İşletmenizi <span>Kod Yazmadan</span> Dijitale Taşıyın</h1>
-      <p>Her firma kendi benzersiz ID'siyle giriş yapar, kendi ekibini ve ekranlarını ızgara (grid) haritasıyla izole olarak yönetir.</p>
+      <p>Ortak şablonları tek merkezden oluşturun, görünüm matrisiyle firmalara açın; her firma kendi benzersiz ID'siyle verilerini izole olarak yönetsin.</p>
       <div class="hero-actions">
         <button class="btn-hero btn-hero-primary" onclick="ekranGoster('sifre')">Sisteme Giriş Yap →</button>
         <a class="btn-hero btn-hero-sec" href="#avantajlar">Özellikleri İncele</a>
@@ -134,9 +140,9 @@
     <section id="avantajlar" class="section">
       <div class="section-title"><h2>Uygulama Avantajları</h2></div>
       <div class="grid-3">
-        <div class="feat-card"><div class="feat-icon">🏢</div><h3>Çoklu Firma (ID Bazlı)</h3><p>Her firmaya benzersiz ID (0000001...) atanır; veriler ve kullanıcılar tamamen izoledir.</p></div>
+        <div class="feat-card"><div class="feat-icon">📊</div><h3>Görünüm Yetki Matrisi</h3><p>Ortak şablonları tek tıkla istediğiniz firmalara açıp kapatın.</p></div>
         <div class="feat-card"><div class="feat-icon">📐</div><h3>Izgara (Grid) Tasarımcı</h3><p>Her kutucuğun sağa genişliği, aşağı yüksekliği ve konumu ortak yazı boyutuyla haritalanır.</p></div>
-        <div class="feat-card"><div class="feat-icon">🔐</div><h3>Rol Bazlı Yetkilendirme</h3><p>Süper Admin firmaları ve sınırlarını; Firma Admini ise kendi ekibini yönetir.</p></div>
+        <div class="feat-card"><div class="feat-icon">🔐</div><h3>Veri İzolasyonu</h3><p>Şablonlar ortak olsa bile her firmanın girdiği veriler yalnızca kendi ID'sine özeldir.</p></div>
       </div>
     </section>
     <section id="paketler" class="section">
@@ -186,10 +192,11 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const MASTER_ID = "0000000";
-    let sistem = { firmalar: [], sekmeler: [], kullanicilar: [] };
+    const ALL_ID = "ALL"; // Tüm Firmalar İçin Ortak Şablon
+    let sistem = { firmalar: [], sekmeler: [], kullanicilar: [], gorunumMatrisi: {} };
     let aktifKullanici = null;
     let aktifSayfa = "firma_yonetimi";
-    let duzenlemeModu = null; // { tur: 'sekme'|'blok'|'alan', sekmeId, blokIndex, alanIndex }
+    let duzenlemeModu = null;
 
     function ekranGoster(ad) {
       document.getElementById("girisSayfasi").style.display = ad === "giris" ? "block" : "none";
@@ -208,9 +215,19 @@
     }
 
     function firmaAdiBul(firmaId) {
+      if (firmaId === ALL_ID) return "🌐 Tüm Firmalar (Ortak)";
       if (firmaId === MASTER_ID) return "MASTER (Platform)";
       const f = sistem.firmalar.find(x => x.kod === firmaId);
       return f ? f.ad : firmaId;
+    }
+
+    // Bir ortak (ALL) sekmenin ilgili firmaya açık olup olmadığını kontrol et
+    // Varsayılan: Eğer matriste hiç ayarlanmadıysa TRUE (herkese açık)
+    function sekmeFirmadaAcikMi(sekmeId, firmaId) {
+      if (!sistem.gorunumMatrisi) return true;
+      const sekmeAyar = sistem.gorunumMatrisi[sekmeId];
+      if (!sekmeAyar || sekmeAyar[firmaId] === undefined) return true;
+      return sekmeAyar[firmaId] === true;
     }
 
     async function buluttanYukle() {
@@ -221,10 +238,11 @@
         girisDurum.innerText = "⚠️ Bulut bağlantı hatası: " + error.message;
         return;
       }
-      sistem = data.veri || { firmalar: [], sekmeler: [], kullanicilar: [] };
+      sistem = data.veri || { firmalar: [], sekmeler: [], kullanicilar: [], gorunumMatrisi: {} };
       if (!sistem.firmalar) sistem.firmalar = [];
       if (!sistem.sekmeler) sistem.sekmeler = [];
       if (!sistem.kullanicilar) sistem.kullanicilar = [];
+      if (!sistem.gorunumMatrisi) sistem.gorunumMatrisi = {};
 
       let masterUser = sistem.kullanicilar.find(u => u.rol === "super_admin");
       if (!masterUser) {
@@ -291,7 +309,19 @@
     }
 
     function getAktifFirmaBilgisi() { return sistem.firmalar.find(f => f.kod === aktifKullanici.firma); }
+
+    // Kullanıcının görebileceği sekmeler (Kendi firmasına özel + Matriste açık olan ALL sekmeleri)
     function getAktifFirmaSekmeleri() {
+      if (aktifKullanici.rol === "super_admin") return sistem.sekmeler;
+      return sistem.sekmeler.filter(s => {
+        if (s.firma === aktifKullanici.firma) return true;
+        if (s.firma === ALL_ID) return sekmeFirmadaAcikMi(s.id, aktifKullanici.firma);
+        return false;
+      });
+    }
+
+    // Firma Admini sadece kendi firmasına özel açtığı sekmeleri düzenleyebilir (ALL şablonlarını bozamaz)
+    function getDuzenlenebilirSekmeler() {
       if (aktifKullanici.rol === "super_admin") return sistem.sekmeler;
       return sistem.sekmeler.filter(s => s.firma === aktifKullanici.firma);
     }
@@ -309,6 +339,7 @@
       if (aktifKullanici.rol === "super_admin") {
         menuHtml += `<button class="menu-btn master-btn ${aktifSayfa === 'firma_yonetimi' ? 'active' : ''}" onclick="sayfaAc('firma_yonetimi')">🏢 Firma Yönetimi</button>`;
         menuHtml += `<button class="menu-btn ${aktifSayfa === 'yapilandirma' ? 'active' : ''}" onclick="sayfaAc('yapilandirma')">⚙️ Yapılandırma Ekranı</button>`;
+        menuHtml += `<button class="menu-btn matris-btn ${aktifSayfa === 'gorunum_matrisi' ? 'active' : ''}" onclick="sayfaAc('gorunum_matrisi')">📊 Görünüm Matrisi</button>`;
         menuHtml += `<button class="menu-btn ${aktifSayfa === 'yetkilendirme' ? 'active' : ''}" onclick="sayfaAc('yetkilendirme')">🔐 Tüm Kullanıcılar</button>`;
         menuHtml += `<hr style="border-color:#334155; margin: 10px 0;">`;
       } else if (aktifKullanici.yapiYetkisi) {
@@ -323,6 +354,7 @@
       menuCiz();
 
       if (aktifSayfa === "firma_yonetimi" && aktifKullanici.rol === "super_admin") firmaYonetimiCiz();
+      else if (aktifSayfa === "gorunum_matrisi" && aktifKullanici.rol === "super_admin") gorunumMatrisiCiz();
       else if (aktifSayfa === "yapilandirma" && aktifKullanici.yapiYetkisi) yapilandirmaCiz();
       else if (aktifSayfa === "yetkilendirme" && aktifKullanici.yapiYetkisi) yetkilendirmeCiz();
       else if (aktifSayfa === "yetki_yok") {
@@ -337,7 +369,9 @@
       sekmeler.filter(s => !s.ustSekmeId).forEach(sekme => {
         const btn = document.createElement("button");
         btn.className = "menu-btn" + (aktifSayfa === sekme.id ? " active" : "");
-        const firmaTag = aktifKullanici.rol === "super_admin" ? `[${firmaAdiBul(sekme.firma)}] ` : "";
+        const firmaTag = aktifKullanici.rol === "super_admin"
+          ? (sekme.firma === ALL_ID ? "[ORTAK] " : `[${firmaAdiBul(sekme.firma)}] `)
+          : "";
         btn.innerText = "📁 " + firmaTag + sekme.ad;
         btn.onclick = () => sayfaAc(sekme.id);
         menu.appendChild(btn);
@@ -354,18 +388,58 @@
 
     function sayfaAc(id) { aktifSayfa = id; duzenlemeModu = null; ekraniCiz(); }
 
+    // --- 0. YENİ: GÖRÜNÜM YETKİLENDİRME MATRİSİ (SADECE SÜPER ADMİN) ---
+    function gorunumMatrisiCiz() {
+      const ekran = document.getElementById("anaEkran");
+      const ortakSekmeler = sistem.sekmeler.filter(s => s.firma === ALL_ID);
+      const firmalar = sistem.firmalar;
+
+      let icerikHtml = "";
+      if (ortakSekmeler.length === 0) {
+        icerikHtml = `<p style="color:#94a3b8; font-size:13px;">Henüz <b>🌐 ALL - Tüm Firmalar (Ortak Şablon)</b> olarak oluşturulmuş bir sekme yok. <b>Yapılandırma Ekranı</b>'ndan oluşturabilirsin.</p>`;
+      } else if (firmalar.length === 0) {
+        icerikHtml = `<p style="color:#94a3b8; font-size:13px;">Henüz müşteri firma eklenmedi. <b>Firma Yönetimi</b>'nden firma eklediğinde sütunlar burada otomatik oluşur.</p>`;
+      } else {
+        const basliklar = `<th>Ortak Sekme / Şablon</th>` + firmalar.map(f => `<th>${f.ad}<br><small style="color:#64748b; font-weight:normal;">${f.kod}</small></th>`).join("");
+        const satirlar = ortakSekmeler.map(s => {
+          const ustAd = s.ustSekmeId ? (sistem.sekmeler.find(u => u.id === s.ustSekmeId)?.ad + " ↳ ") : "";
+          const hucreler = firmalar.map(f => {
+            const acik = sekmeFirmadaAcikMi(s.id, f.kod);
+            return `<td><input type="checkbox" class="matris-chk" ${acik ? "checked" : ""} onchange="matrisToggle('${s.id}', '${f.kod}', this.checked)" /></td>`;
+          }).join("");
+          return `<tr><td><span class="badge badge-all">ORTAK</span> <b>${ustAd}${s.ad}</b></td>${hucreler}</tr>`;
+        }).join("");
+
+        icerikHtml = `<table class="matris-table"><tr>${basliklar}</tr>${satirlar}</table>`;
+      }
+
+      ekran.innerHTML = `
+        <div class="card">
+          <h1>📊 Görünüm Yetkilendirme Matrisi</h1>
+          <p style="color:#94a3b8; font-size:13px;">Ortak (<b>ALL</b>) şablonların hangi firmalarda görüneceğini buradan tek tıkla açıp kapatabilirsin. Her firmanın girdiği <b>veriler</b> birbirinden tamamen izoledir.</p>
+          ${icerikHtml}
+        </div>`;
+    }
+
+    async function matrisToggle(sekmeId, firmaId, durum) {
+      if (!sistem.gorunumMatrisi) sistem.gorunumMatrisi = {};
+      if (!sistem.gorunumMatrisi[sekmeId]) sistem.gorunumMatrisi[sekmeId] = {};
+      sistem.gorunumMatrisi[sekmeId][firmaId] = durum;
+      await bulutaYaz();
+    }
+
     // --- 1. FİRMA YÖNETİMİ ---
     function firmaYonetimiCiz() {
       const ekran = document.getElementById("anaEkran");
       const sonrakiId = yeniFirmaIdUret();
       const satirlar = sistem.firmalar.map(f => {
         const userSayisi = sistem.kullanicilar.filter(u => u.firma === f.kod).length;
-        const sekmeSayisi = sistem.sekmeler.filter(s => s.firma === f.kod).length;
+        const ozelSekmeSayisi = sistem.sekmeler.filter(s => s.firma === f.kod).length;
         return `
           <tr>
             <td><span class="badge badge-master">${f.kod}</span></td>
             <td><b>${f.ad}</b></td>
-            <td>${userSayisi} kullanıcı • ${sekmeSayisi} sekme</td>
+            <td>${userSayisi} kullanıcı • ${ozelSekmeSayisi} özel sekme</td>
             <td>${f.yapiIzinli !== false ? '<span class="badge badge-ok">Yapılandırabilir</span>' : '<span class="badge badge-no">Sadece Veri Girişi</span>'}</td>
             <td>
               <button class="btn-sm btn-toggle ${f.yapiIzinli !== false ? 'on' : ''}" onclick="firmaIzinToggle('${f.id}')">${f.yapiIzinli !== false ? 'İzni Kapat' : 'İzni Aç'}</button>
@@ -382,7 +456,7 @@
             <div><label>İlk Admin Kullanıcı Adı *</label><input id="fAdminUser" placeholder="Örn: ahmet" /></div>
             <div><label>İlk Admin Şifre *</label><input id="fAdminPass" type="password" placeholder="En az 4 karakter" /></div>
           </div>
-          <div class="checkbox-row"><input type="checkbox" id="fYapiIzin" checked /><label for="fYapiIzin">Bu firma admini kendi sekmelerini/alanlarını yapılandırabilsin</label></div>
+          <div class="checkbox-row"><input type="checkbox" id="fYapiIzin" checked /><label for="fYapiIzin">Bu firma admini kendi özel sekmelerini/alanlarını yapılandırabilsin</label></div>
           <button class="btn" onclick="firmaOlustur()">Firmayı ve Admini Oluştur</button>
         </div>
         <div class="card">
@@ -550,7 +624,6 @@
       if (!duzenlemeModu) return;
       const s = sistem.sekmeler.find(x => x.id === duzenlemeModu.sekmeId);
       if (!s) return;
-
       const yeniAd = document.getElementById("revAd").value.trim();
       if (!yeniAd) return alert("Ad boş olamaz!");
 
@@ -573,7 +646,6 @@
         const rs = parseInt(document.getElementById("revRowStart").value, 10);
         if (!isNaN(cs) && cs > 0) a.colStart = cs; else delete a.colStart;
         if (!isNaN(rs) && rs > 0) a.rowStart = rs; else delete a.rowStart;
-
         if (yeniBlokIdx !== eskiBlokIdx) {
           s.bloklar[eskiBlokIdx].alanlar.splice(duzenlemeModu.alanIndex, 1);
           s.bloklar[yeniBlokIdx].alanlar.push(a);
@@ -585,7 +657,7 @@
 
     function yapilandirmaCiz() {
       const ekran = document.getElementById("anaEkran");
-      const sekmeler = getAktifFirmaSekmeleri();
+      const sekmeler = getDuzenlenebilirSekmeler();
 
       let yapiListesiHtml = sekmeler.length === 0
         ? `<p style="color:#64748b; font-size:13px;">Henüz sekme eklenmedi.</p>`
@@ -618,10 +690,14 @@
                 ${alanlarHtml}`;
             }).join("");
 
+            const rozet = s.firma === ALL_ID
+              ? `<span class="badge badge-all">🌐 ORTAK</span>`
+              : `<span class="badge">${firmaAdiBul(s.firma)}</span>`;
+
             return `
               <div style="margin-top:12px;">
                 <div class="yapi-satir">
-                  <span><b>📁 [${firmaAdiBul(s.firma)}] ${ustAd}${s.ad}</b> <small style="color:#64748b;">(${s.kayitlar.length} kayıt)</small></span>
+                  <span><b>📁 ${rozet} ${ustAd}${s.ad}</b> <small style="color:#64748b;">(${(s.kayitlar || []).length} kayıt)</small></span>
                   <span>
                     <button class="btn-sm btn-edit" onclick="duzenleBaslat('sekme', '${s.id}')">Düzenle</button>
                     <button class="btn-sm" onclick="sekmeSil('${s.id}')">Sekmeyi Sil</button>
@@ -632,7 +708,12 @@
           }).join("");
 
       const hedefFirmaSelect = aktifKullanici.rol === "super_admin"
-        ? `<label>Hangi Firma İçin Oluşturuluyor?</label><select id="sekmeFirma"><option value="${MASTER_ID}">${MASTER_ID} - MASTER</option>${sistem.firmalar.map(f => `<option value="${f.kod}">${f.kod} - ${f.ad}</option>`).join("")}</select>`
+        ? `<label>Hangi Firma İçin Oluşturuluyor?</label>
+           <select id="sekmeFirma">
+             <option value="${ALL_ID}">🌐 ALL - Tüm Firmalar (Ortak Şablon)</option>
+             <option value="${MASTER_ID}">${MASTER_ID} - MASTER</option>
+             ${sistem.firmalar.map(f => `<option value="${f.kod}">${f.kod} - ${f.ad}</option>`).join("")}
+           </select>`
         : "";
 
       ekran.innerHTML = `
@@ -651,7 +732,7 @@
         </div>
         <div class="card">
           <h3>📋 Mevcut Yapı (Oluştur • Düzenle • Sil)</h3>
-          <p style="color:#94a3b8; font-size:12px;">Hatalı oluşturduğun her sekme, bölüm veya alanı <b>Düzenle</b> butonuyla anında revize edebilirsin.</p>
+          <p style="color:#94a3b8; font-size:12px;">Hatalı oluşturduğun her sekme, bölüm veya alanı <b>Düzenle</b> butonuyla anında revize edebilirsin. Ortak şablonların hangi firmalarda görüneceğini sol menüdeki <b>Görünüm Matrisi</b>'nden ayarlayabilirsin.</p>
           ${revizePaneliHtml()}
           ${yapiListesiHtml}
         </div>`;
@@ -661,7 +742,7 @@
     function formuGuncelle() {
       const tur = document.getElementById("turSecimi").value;
       const alan = document.getElementById("dinamikForm");
-      const sekmeSecenekleri = getAktifFirmaSekmeleri().map(s => `<option value="${s.id}">[${firmaAdiBul(s.firma)}] ${s.ad}</option>`).join("");
+      const sekmeSecenekleri = getDuzenlenebilirSekmeler().map(s => `<option value="${s.id}">[${s.firma === ALL_ID ? 'ORTAK' : firmaAdiBul(s.firma)}] ${s.ad}</option>`).join("");
 
       if (tur === "ana_sekme") alan.innerHTML = `<label>Sekme Adı</label><input id="yeniAd" placeholder="Örn: Üretim" />`;
       else if (tur === "alt_sekme") alan.innerHTML = `<label>Üst Sekme</label><select id="hedefSekme">${sekmeSecenekleri || '<option value="">Önce sekme ekle</option>'}</select><label>Alt Sekme Adı</label><input id="yeniAd" placeholder="Örn: Ürün Kartı" />`;
@@ -807,7 +888,7 @@
       }
     }
 
-    // --- 4. SEKME SAYFASI ---
+    // --- 4. SEKME SAYFASI (VERİLER FİRMA BAZLI İZOLE) ---
     function sekmeSayfasiCiz(id) {
       const sekme = getAktifFirmaSekmeleri().find(s => s.id === id);
       if (!sekme) return sayfaAc(aktifKullanici.yapiYetkisi ? "yapilandirma" : "yetki_yok");
@@ -823,7 +904,8 @@
           const boxStyle = `grid-column: ${gc}; grid-row: ${gr};`;
           if (a.tip === "baglanti") {
             const kaynak = sistem.sekmeler.find(s => s.id === a.kaynakSekmeId);
-            const secenekler = kaynak ? kaynak.kayitlar.map(k => `<option value="${k[a.kaynakAlan] || ''}">${k[a.kaynakAlan] || '-'}</option>`).join("") : "";
+            const kaynakKayitlar = kaynak ? (kaynak.kayitlar || []).filter(k => aktifKullanici.rol === "super_admin" || !k._firmaId || k._firmaId === aktifKullanici.firma) : [];
+            const secenekler = kaynakKayitlar.map(k => `<option value="${k[a.kaynakAlan] || ''}">${k[a.kaynakAlan] || '-'}</option>`).join("");
             return `<div class="erp-field-box" style="${boxStyle}"><label class="erp-field-label">${a.ad} <span class="badge">🔗 ${kaynak ? kaynak.ad : 'Silinmiş'}</span></label><select class="veri-girisi erp-field-input" data-alan="${a.ad}"><option value="">Seçiniz...</option>${secenekler}</select></div>`;
           }
           if (h > 1 && a.tip === "text") {
@@ -835,19 +917,31 @@
       }).join("");
 
       const tumAlanlar = sekme.bloklar.flatMap(b => b.alanlar.map(a => a.ad));
+      // Ortak (ALL) sekmede sadece kendi firmasının kayıtlarını göster (MASTER tümünü görür)
+      const gorunenKayitlar = (sekme.kayitlar || [])
+        .map((k, idx) => ({ k, idx }))
+        .filter(({ k }) => aktifKullanici.rol === "super_admin" || !k._firmaId || k._firmaId === aktifKullanici.firma);
+
       let tabloHtml = "";
-      if (sekme.kayitlar.length > 0 && tumAlanlar.length > 0) {
-        const basliklar = tumAlanlar.map(a => `<th>${a}</th>`).join("") + `<th style="width:70px;">İşlem</th>`;
-        const satirlar = sekme.kayitlar.map((k, idx) => `<tr>${tumAlanlar.map(a => `<td>${k[a] || "-"}</td>`).join("")}<td><button class="btn-sm" onclick="kayitSil('${sekme.id}', ${idx})">Sil</button></td></tr>`).join("");
+      if (gorunenKayitlar.length > 0 && tumAlanlar.length > 0) {
+        const firmaBaslik = (aktifKullanici.rol === "super_admin" && sekme.firma === ALL_ID) ? `<th>Firma</th>` : "";
+        const basliklar = firmaBaslik + tumAlanlar.map(a => `<th>${a}</th>`).join("") + `<th style="width:70px;">İşlem</th>`;
+        const satirlar = gorunenKayitlar.map(({ k, idx }) => {
+          const firmaHucre = (aktifKullanici.rol === "super_admin" && sekme.firma === ALL_ID) ? `<td><span class="badge">${firmaAdiBul(k._firmaId || MASTER_ID)}</span></td>` : "";
+          return `<tr>${firmaHucre}${tumAlanlar.map(a => `<td>${k[a] || "-"}</td>`).join("")}<td><button class="btn-sm" onclick="kayitSil('${sekme.id}', ${idx})">Sil</button></td></tr>`;
+        }).join("");
         tabloHtml = `<div class="card"><h3>Kayıtlı Veriler</h3><table><tr>${basliklar}</tr>${satirlar}</table></div>`;
       }
-      ekran.innerHTML = `<div class="card"><h1>📁 ${sekme.ad}</h1>${blokHtml}${tumAlanlar.length > 0 ? `<button class="btn" onclick="veriKaydet('${sekme.id}')">Buluta Kaydet</button>` : ""}</div>${tabloHtml}`;
+
+      const ortakEtiket = sekme.firma === ALL_ID ? ` <span class="badge badge-all">🌐 Ortak Şablon</span>` : "";
+      ekran.innerHTML = `<div class="card"><h1>📁 ${sekme.ad}${ortakEtiket}</h1>${blokHtml}${tumAlanlar.length > 0 ? `<button class="btn" onclick="veriKaydet('${sekme.id}')">Buluta Kaydet</button>` : ""}</div>${tabloHtml}`;
     }
 
     async function veriKaydet(sekmeId) {
       const sekme = sistem.sekmeler.find(s => s.id === sekmeId);
-      const yeniKayit = {};
+      const yeniKayit = { _firmaId: aktifKullanici.firma };
       document.querySelectorAll(".veri-girisi").forEach(el => { yeniKayit[el.dataset.alan] = el.value; });
+      if (!sekme.kayitlar) sekme.kayitlar = [];
       sekme.kayitlar.push(yeniKayit);
       await kaydetVeCiz();
     }
